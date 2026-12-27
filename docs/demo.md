@@ -1,6 +1,6 @@
 # 90-second demo script
 
-Open the live link before you start. Each caption is short enough to read aloud.
+Open [the live demo](https://splitproof.pages.dev/#demo) before you start. Each caption is short enough to read aloud.
 
 | Time | Screen | Caption |
 | --- | --- | --- |

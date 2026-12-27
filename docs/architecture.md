@@ -37,6 +37,7 @@ There is no server code, database, account, cookie, analytics or stored data. An
 | Crafted links | Hash names are matched against a fixed list. No other link data is read. |
 | Clickjacking | `frame-ancestors 'none'` |
 | Dependency compromise | Exact versions, a lockfile, `npm audit` in CI, and actions pinned to commit SHAs |
+| Host monitoring | Cloudflare adds a network-error reporting header. A browser that supports it may report failed connections to Cloudflare. |
 | Leaked deployment credentials | CI has read-only access and no deployment secrets |
 
 ## Hosting
@@ -59,6 +60,8 @@ There is no automatic deployment, so pushing to GitHub does not change the site.
 ### Roll back
 
 In the Cloudflare dashboard, open the `splitproof` Pages project, choose an earlier production deployment, and select **Rollback to this deployment**. Then check `/version.json`.
+
+Direct API upload works too, and is how the first release was published. Upload the files listed in the build, register their hashes, then create a production deployment with `_headers` and the file manifest.
 
 ## Load and cost
 

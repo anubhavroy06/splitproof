@@ -5,7 +5,7 @@ import { expect, heading, test } from './helpers'
 const expected = process.env.EXPECTED_BUILD_ID ?? computeBuildId()
 
 plain('serves the expected build with the intended headers', async ({ request }) => {
-  const page = await request.get('/')
+  const page = await request.get('/', { maxRedirects: 0 })
   expect(page.status()).toBe(200)
   const headers = page.headers()
   expect(headers['content-security-policy']).toContain("default-src 'self'; script-src 'self'; style-src 'self'")
@@ -30,7 +30,7 @@ plain('serves the expected build with the intended headers', async ({ request })
 
 plain('missing and private paths return a real 404', async ({ request }) => {
   for (const path of ['/no-such-page', '/assets/missing.js', '/package.json', '/.git/config', '/wrangler.jsonc']) {
-    const response = await request.get(path)
+    const response = await request.get(path, { maxRedirects: 0 })
     expect(response.status(), path).toBe(404)
     expect(await response.text()).toContain('There is nothing at this address')
   }
@@ -39,6 +39,7 @@ plain('missing and private paths return a real 404', async ({ request }) => {
 test('the guide shows this build and links the teacher sheet @essential', async ({ page }) => {
   await page.goto('/#guide')
   await expect(page.getByText(`Build ${expected}`)).toBeVisible()
+  await page.evaluate(() => document.fonts.ready) // Leaving mid-download would cancel a font request.
   await page.getByRole('link', { name: 'printable teacher sheet' }).click()
   await expect(heading(page, 'One week later')).toBeVisible()
   await expect(page.locator('main')).toHaveCSS('max-width', '672px')

@@ -1,6 +1,6 @@
 # Judge and teacher guide
 
-The live link will be added after the first verified release.
+**[Open SplitProof](https://splitproof.pages.dev/#demo)**. It needs no sign-up.
 
 ## One minute
 
@@ -21,7 +21,7 @@ The live link will be added after the first verified release.
 - Mira and Jo are invented. Their choices are scripted and do not describe a student.
 - Ask "What did your test show about Jo's rule?" before you discuss the answer.
 - The card records hints and guided solutions. It is not a grade.
-- The [printable follow-up](../public/teacher.html) has a new pair for about a week later, with the solution on its own page.
+- The [printable follow-up](https://splitproof.pages.dev/teacher) has a new pair for about a week later, with the solution on its own page.
 
 ## Reset
 

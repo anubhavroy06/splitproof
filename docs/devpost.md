@@ -46,7 +46,7 @@ First, usability checks with consenting adults. Then, with the right permissions
 
 ## Links
 
-- Live demo: added after the first verified release
+- Live demo: https://splitproof.pages.dev/#demo
 - Source: https://github.com/anubhavroy06/splitproof
 
 ## Sources

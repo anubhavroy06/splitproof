@@ -2,7 +2,7 @@
 
 > They both got it right. Can you break one of their rules?
 
-The live link will be added after the first verified release.
+**[Open SplitProof](https://splitproof.pages.dev/#demo)**. It needs no sign-up.
 
 ![The lab after a learner changes 3/5 to 3/7. Mira picks 2/4, Jo picks 3/7, and two strips show that 2/4 is greater.](docs/images/split.png)
 
@@ -34,7 +34,7 @@ npm run test:e2e
 
 ## How it works
 
-The app uses React, TypeScript and Vite. It has no server code. Exact integer arithmetic decides every comparison, and the report is built from committed answers. See [architecture](docs/architecture.md).
+The app uses React, TypeScript and Vite. It has no server code. Exact integer arithmetic decides every comparison, and the report is built from committed answers. See [architecture](docs/architecture.md) and [test results](docs/verification.md).
 
 ## Privacy and cost
 
