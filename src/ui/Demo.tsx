@@ -86,7 +86,7 @@ export function Demo({ run, dispatch, go, onReset }: ScreenProps) {
           <>
             You chose <MathText>{sideSymbol(first.pick, PAIR)}</MathText> ({CONFIDENCE_LABELS[first.confidence].toLowerCase()}
             ).{' '}
-            {first.pick === TRUTH ? 'That is right too.' : 'It is an easy one to miss, and the strips show why.'}{' '}
+            {first.pick === TRUTH ? 'That is right too.' : 'The strips show what happened.'}{' '}
           </>
         )}
         <MathText>3/5 is a little more than one half, and 2/4 is exactly one half.</MathText>

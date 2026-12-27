@@ -43,8 +43,8 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
           </li>
           <li>Choosing a reason from a list is weaker evidence than explaining it aloud, so ask for both.</li>
           <li>
-            Use the <a href="./teacher.html">printable teacher sheet</a> for a follow-up about a week later. Its last page has the
-            solution.
+            Print the <a href="./teacher.html">20-minute lesson plan</a>, the <a href="./rule-guide.html">guide to the three rules</a>,
+            and <a href="./follow-up.html">two matched follow-up sheets</a> with answers.
           </li>
         </ul>
         <CommitButton onClick={preview}>Open all three rule labs</CommitButton>
@@ -66,6 +66,10 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
         <p>
           Your answers in Learn and Mystery Player stay in this page. They disappear when you reload or close it. Words you write
           stay here too. There are no accounts, cookies, or trackers.
+        </p>
+        <p>
+          “Read aloud” uses a voice stored on this device. If there is no English voice here, the button does not appear. A challenge
+          link holds only a rule and two fractions.
         </p>
         <p>
           “Check my explanation” looks for mistakes in number steps, such as 5/8 = 30/56. It works on this device and sends nothing. It

@@ -270,7 +270,8 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   .radio-cards .radio-face { min-height: 6.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .part, .button, .radio-face { transition: background-color 140ms, fill 140ms, border-color 140ms; }
+  .part { transition: x 240ms ease-out, width 240ms ease-out; }
+  .radio-face { transition: background-color 140ms, fill 140ms, border-color 140ms; }
   .result section > .evidence { animation: settle 220ms ease-out; }
   @keyframes settle { from { transform: translateY(8px); } }
 }
@@ -278,7 +279,7 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   .radio-option input:checked + .radio-face, .stepper-values input:checked + span { outline: 3px solid Highlight; }
 }
 @media print {
-  .site-header, .steps, .places, .actions, .skip-link, .no-print { display: none; }
+  .read-aloud, .site-header, .steps, .places, .actions, .skip-link, .no-print { display: none; }
   body { background: #fff; font-size: 11pt; }
   .screen { padding: 0; gap: 0.75rem; }
   .report-section, .review, .votes, tr, .number-line { break-inside: avoid; }
@@ -291,3 +292,11 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
 .check-reasoning { display: grid; gap: 0.6rem; justify-items: start; margin-block: 0.75rem; padding: 0.9rem; border: 1px solid var(--ink); }
 .check-reasoning textarea { width: 100%; }
 .check-reasoning > * { margin: 0; }
+
+.read-aloud { display: flex; justify-content: flex-end; max-width: 72rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+.read-aloud + main .screen { padding-top: 0.5rem; }
+.challenge-result { display: grid; gap: 0.9rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+.challenge-result label { font-weight: 700; }
+.challenge-result input { width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; border: 2px solid var(--edge); border-radius: 6px; background: var(--sheet); color: inherit; font: inherit; }
+.challenge-result .button { justify-self: start; }
+.radio-face .rule-line { align-items: start; }

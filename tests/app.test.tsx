@@ -50,7 +50,7 @@ test('a wrong first choice is handled kindly and does not change the players', a
   await pick('Guessing')
   await click('Lock in my answer')
   expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  expect(screen.getByText(/easy one to miss/)).toBeInTheDocument()
+  expect(screen.getByText(/strips show what happened/)).toBeInTheDocument()
   const votes = within(screen.getByRole('list', { name: 'What each player chose' }))
   expect(votes.getAllByText('three fifths')).toHaveLength(2)
 })

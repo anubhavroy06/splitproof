@@ -36,11 +36,11 @@ plain('missing and private paths return a real 404', async ({ request }) => {
   }
 })
 
-test('the guide shows this build and links the teacher sheet @essential', async ({ page }) => {
+test('the guide shows this build and links the teacher pages @essential', async ({ page }) => {
   await page.goto('/#guide')
   await expect(page.getByText(`Build ${expected}`)).toBeVisible()
   await page.evaluate(() => document.fonts.ready) // Leaving mid-download would cancel a font request.
-  await page.getByRole('link', { name: 'printable teacher sheet' }).click()
-  await expect(heading(page, 'One week later')).toBeVisible()
+  await page.getByRole('link', { name: '20-minute lesson plan' }).click()
+  await expect(heading(page, '20-minute lesson plan')).toBeVisible()
   await expect(page.locator('main')).toHaveCSS('max-width', '672px')
 })

@@ -6,5 +6,29 @@ table { border-collapse: collapse; width: 100%; }
 th, td { border: 1px solid #1f1c2c; padding: 0.5rem; text-align: left; vertical-align: top; }
 .write { border-bottom: 1px solid #1f1c2c; height: 2.4rem; }
 .task { font-size: 1.5rem; }
-.solution { break-before: page; page-break-before: always; border-top: 2px solid #1f1c2c; margin-top: 3rem; padding-top: 1rem; }
-@media print { body { background: #fff; } .no-print { display: none; } .solution { border: 0; margin: 0; } main { padding: 0; max-width: none; } }
+.task { margin-bottom: 0.25rem; }
+.small { font-size: 0.9375rem; }
+caption { text-align: left; font-weight: 700; padding-block: 0.5rem; }
+li { margin-block: 0.4rem; }
+.rule { border-top: 2px solid #1f1c2c; }
+.rule p { margin-block: 0.4rem; }
+.sheet { border-top: 2px solid #1f1c2c; margin-top: 2rem; }
+.sheet > ol > li { margin-block: 1.25rem; break-inside: avoid; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; font-size: 10.5pt; line-height: 1.4; }
+  .no-print { display: none; }
+  main { padding: 0; max-width: none; }
+  h1, h2 { margin-block: 0.4rem; }
+  a { color: inherit; text-decoration: none; }
+  .task { font-size: 1.25rem; }
+  .sheet { border: 0; margin: 0; }
+  .sheet + .sheet { break-before: page; }
+  tr, .rule { break-inside: avoid; }
+}
+@media screen and (max-width: 34rem) {
+  table, tbody, tr, th, td, caption { display: block; }
+  thead { display: none; }
+  th, td { border-width: 0 1px; }
+  tr { border-block: 1px solid #1f1c2c; margin-bottom: 0.75rem; }
+}

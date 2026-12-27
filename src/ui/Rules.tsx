@@ -51,6 +51,11 @@ export function Rules({ run, go }: ScreenProps) {
           Start with the first puzzle
         </CommitButton>
       )}
+      {canEnter(run, 'lab-c') && (
+        <p>
+          Found a good pair? <a href="#challenge">Challenge a friend with it</a>
+        </p>
+      )}
       <p className="small">The players are invented. Their choices are scripted, and they do not describe anyone in your class.</p>
     </div>
   )
