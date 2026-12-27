@@ -159,6 +159,12 @@ table.trials { width: 100%; max-width: 44rem; border-collapse: collapse; }
 .verdict { white-space: nowrap; font-size: 0.9375rem; }
 .tag { font-size: 0.875rem; color: var(--soft); margin-left: 0.35rem; }
 
+.words, .my-words { display: grid; gap: 0.75rem; }
+.words-label { font-weight: 700; font-size: 1.1875rem; }
+textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid var(--edge); border-radius: 6px; background: var(--sheet); color: inherit; font: inherit; resize: vertical; }
+.my-words blockquote { white-space: pre-wrap; overflow-wrap: anywhere; }
+.picked > li { display: grid; gap: 0.25rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--rule); }
+.picked > li:last-child { border-bottom: 0; }
 .chosen { border-left: 4px solid var(--ink); padding: 0.25rem 0 0.25rem 1rem; line-height: 1.75; }
 .reviews { list-style: none; padding: 0; display: grid; gap: 2rem; }
 .review { display: grid; gap: 1rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; align-items: start; }

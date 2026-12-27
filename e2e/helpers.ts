@@ -53,13 +53,16 @@ export async function runTrial(page: Page, k: number, prediction: Pick, result: 
 
 export async function explainWell(page: Page) {
   await button(page, 'Explain why it changed').click()
-  await radio(page, /Three pieces of the same whole/).check()
+  await radio(page, /compared each with one half/).check()
   await button(page, 'Check my reason').click()
   await expect(heading(page, 'That reason works')).toBeVisible()
   await button(page, 'Try fresh fractions').click()
 }
 
-export async function answerItem(page: Page, number: number, pick: Pick, reason: RegExp) {
+export async function answerItem(
+  page: Page, number: number, pick: Pick, reason: RegExp,
+  words = (current: Page) => button(current, 'Skip').click(),
+) {
   await expect(heading(page, `On your own: ${number} of 3`)).toBeVisible()
   await expect(page.locator('[data-marker]')).toHaveCount(0)
   await page
@@ -69,11 +72,15 @@ export async function answerItem(page: Page, number: number, pick: Pick, reason:
     .check()
   await radio(page, 'Sure').check()
   await button(page, 'Lock my choice').click()
+  if (number === 2) {
+    await expect(page.getByText(/fifty-sixths/)).toHaveCount(0)
+    await words(page)
+  }
   await radio(page, reason).check()
   await button(page, 'Save my reason').click()
 }
 
-export const VALID = [/Use one half as a marker/, /Use fifty-sixths/, /Simplify each fraction/] as const
+export const VALID = [/compared each with one half/, /renamed both in fifty-sixths/, /simplified both fractions/] as const
 
 export async function finishTransfer(page: Page) {
   await answerItem(page, 1, 'right', VALID[0])

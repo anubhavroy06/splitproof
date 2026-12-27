@@ -21,6 +21,9 @@ export type ExplainId = 'half' | 'units' | 'denominator' | 'missing' | 'whole'
 export type Phase = 'demo' | 'lab' | 'explain' | 'transfer' | 'report' | 'remix'
 
 const PICKS: readonly string[] = ['left', 'right', 'equal']
+/** The new pair that asks for the learner's own words before any options appear. */
+export const WORDS_ITEM: TransferId = 'T2'
+export const WORDS_LIMIT = 280
 const CONFIDENCES: readonly string[] = ['guessing', 'unsure', 'sure']
 const EXPLAIN_IDS: readonly string[] = ['half', 'units', 'denominator', 'missing', 'whole']
 const VALID_EXPLANATIONS: readonly string[] = ['half', 'units']
@@ -79,12 +82,16 @@ export type TransferState =
     }
   | { readonly stage: 'done' }
 
+/** The learner's own words. Kept beside the events, because they never count towards a score. */
+export type Words = { readonly how: 'written'; readonly text: string } | { readonly how: 'aloud' | 'skipped' }
+
 export interface Run {
   readonly events: readonly LessonEvent[]
   readonly entry: EntryState
   readonly labs: Readonly<Record<LabId, LabState>>
   readonly explain: ExplainState
   readonly transfer: TransferState
+  readonly words: Words | null
 }
 
 export type Action =
@@ -105,6 +112,7 @@ export type Action =
   | { type: 'transfer/pick'; pick: Comparison }
   | { type: 'transfer/confidence'; confidence: Confidence }
   | { type: 'transfer/lock' }
+  | { type: 'transfer/words'; words: Words }
   | { type: 'transfer/reason'; reason: ReasonId }
   | { type: 'transfer/commit' }
   | { type: 'practice/commit'; id: TransferId; pick: Comparison; reason: ReasonId }
@@ -123,7 +131,13 @@ export function createRun(): Run {
     labs: { A: freshLab('A'), B: freshLab('B') },
     explain: { stage: 'choosing', pick: null },
     transfer: { stage: 'choice', index: 0, pick: null, confidence: null },
+    words: null,
   }
+}
+
+/** True while the learner should explain in their own words, before any listed reason is shown. */
+export function needsWords({ transfer, words }: Run): boolean {
+  return transfer.stage === 'reason' && TRANSFER_IDS[transfer.index] === WORDS_ITEM && words === null
 }
 
 const isLab = (value: string): value is LabId => value === 'A' || value === 'B'
@@ -307,6 +321,17 @@ export function reduce(run: Run, action: Action): Run {
       return { ...run, transfer: { stage: 'reason', index, pick, confidence, reason: null } }
     }
 
+    case 'transfer/words': {
+      if (!needsWords(run)) return run
+      const { words } = action
+      if (words.how !== 'written') {
+        return ['aloud', 'skipped'].includes(words.how) ? { ...run, words: { how: words.how } } : run
+      }
+      const text = words.text.trim()
+      if (!text || text.length > WORDS_LIMIT) return run
+      return { ...run, words: { how: 'written', text } }
+    }
+
     case 'transfer/reason': {
       if (run.transfer.stage !== 'reason') return run
       if (!isReasonFor(TRANSFER_IDS[run.transfer.index] as string, action.reason)) return run
@@ -393,6 +418,7 @@ export interface Report {
     }
   }
   readonly practiceCount: number
+  readonly words: Words | null
 }
 
 export function buildReport(run: Run): Report {
@@ -421,5 +447,6 @@ export function buildReport(run: Run): Report {
         : null,
     },
     practiceCount: events.filter((event) => event.type === 'practice').length,
+    words: run.words,
   }
 }

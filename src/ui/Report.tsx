@@ -1,5 +1,6 @@
 import { compare, labPair, shortcut, type LabId } from '../domain/fractions'
 import {
+  WORDS_ITEM,
   buildReport,
   currentPhase,
   isExplanationValid,
@@ -14,7 +15,8 @@ import { NumberLine } from './NumberLine'
 import { Votes } from './players'
 import { TrialTable } from './Lab'
 import { explanation } from './Explain'
-import { resultLine } from './Transfer'
+import { SelectedReason, resultLine } from './Transfer'
+import { InMyWords } from './Words'
 import type { ScreenProps } from './Demo'
 
 function assistance({ hints, discovery }: LabEvidence): string {
@@ -109,22 +111,26 @@ export function Report({ run, go }: ScreenProps) {
                 </dd>
               </div>
               <div>
-                <dt>Correct with a sound reason</dt>
+                <dt>Correct answer and valid reason selected</dt>
                 <dd>
                   {transfer.results.justified} of {transfer.completed}
                 </dd>
               </div>
             </dl>
             <p className="small">First attempts, with no hints. Later practice is not counted here.</p>
-            <ul className="plain-list">
+            <ul className="plain-list picked">
               {transfer.results.items.map((result) => {
                 const item = TRANSFER_ITEMS.find(({ id }) => id === result.id)
                 return (
                   item && (
                     <li key={result.id}>
+                      <p>
                       <MathText>{`${item.pair[0].n}/${item.pair[0].d} and ${item.pair[1].n}/${item.pair[1].d}`}</MathText>: I chose{' '}
                       <MathText>{sideSymbol(result.pick, item.pair)}</MathText> (
                       {CONFIDENCE_LABELS[result.confidence].toLowerCase()}). {resultLine(item, result.pick, result.reason)}
+                      </p>
+                      <SelectedReason item={item} pick={result.pick} reason={result.reason} />
+                      {item.id === WORDS_ITEM && <InMyWords words={report.words} />}
                     </li>
                   )
                 )

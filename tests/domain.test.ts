@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { classifyLab, compare, firstReversal, labSettings, shortcut } from '../src/domain/fractions'
 import { checkTransfer } from '../src/domain/scoring'
 import { fractionName } from '../src/content/words'
-import { EXPLAIN_OPTIONS, TRANSFER_ITEMS } from '../src/content/lesson'
+import { EXPLAIN_OPTIONS, TRANSFER_ITEMS, followUp } from '../src/content/lesson'
 import { isExplanationValid } from '../src/domain/lesson'
 import { positionOf } from '../src/ui/NumberLine'
 
@@ -28,17 +28,62 @@ test('each fresh item has one valid reason in a different position', () => {
     const truth = compare(...pair)
     const valid = reasons.filter((reason) => checkTransfer(id, truth, reason.id))
     expect(reasons).toHaveLength(4)
+    expect(reasons[3]).toEqual({ id: 'unsure', text: 'I’m not sure yet.' })
     expect(valid).toHaveLength(1)
     return reasons.findIndex((reason) => reason === valid[0])
   })
   expect(new Set(positions).size).toBe(3)
 })
 
-test('reason options are close enough in length that length is not a clue', () => {
-  for (const { reasons } of TRANSFER_ITEMS) {
-    const lengths = reasons.map(({ text }) => text.length)
-    expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThanOrEqual(20)
+const OPTION_SETS = [
+  ...TRANSFER_ITEMS.map(({ reasons }) => reasons.filter(({ id }) => id !== 'unsure').map(({ text }) => text)),
+  EXPLAIN_OPTIONS.map(({ text }) => text),
+]
+
+test('length and wording give no clue about which reason is credited', () => {
+  for (const options of OPTION_SETS) {
+    const lengths = options.map((text) => text.length)
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(Math.min(...lengths) * 1.25)
+    for (const text of options) {
+      expect(text).not.toMatch(/\b(always|never|proves?)\b/i)
+      expect(text).toMatch(/^I \w+ [^.]+\. [^.]+\.$/)
+    }
   }
+})
+
+test('every numerical statement in the options is true', () => {
+  const value = (text: string) => {
+    if (text === 'one half') return 1 / 2
+    const [n, d = 1] = text.split('/').map(Number)
+    return (n as number) / d
+  }
+  let checked = 0
+  for (const text of OPTION_SETS.flat()) {
+    const amount = String.raw`(\d+(?:\/\d+)?|one half)`
+    for (const [, a, relation, b] of text.matchAll(new RegExp(`${amount} is (more than |less than |missing (?:only )?|the same as |)${amount}`, 'g'))) {
+      const [x, y] = [value(a as string), value(b as string)]
+      const [n, d] = (a as string).split('/').map(Number)
+      if (relation === 'more than ') expect(x, text).toBeGreaterThan(y)
+      else if (relation === 'less than ') expect(x, text).toBeLessThan(y)
+      else if (relation?.startsWith('missing')) expect((d as number) - (n as number), text).toBe(y)
+      else expect(x, text).toBe(y)
+      checked++
+    }
+  }
+  expect(checked).toBe(25)
+})
+
+test('each kind of selection gets its own follow-up question', () => {
+  const lines = [
+    followUp('digits', false, true), followUp('gap', false, true), followUp('unsure', false, true),
+    followUp('half', true, false), followUp('half', true, true),
+  ]
+  expect(new Set(lines).size).toBe(5)
+  // Each suggested pair must defeat the rule it is meant for.
+  expect(shortcut({ n: 4, d: 9 }, { n: 3, d: 5 })).toBe('left')
+  expect(compare({ n: 4, d: 9 }, { n: 3, d: 5 })).toBe('right')
+  expect([2 - 1, 8 - 5]).toEqual([1, 3])
+  expect(compare({ n: 1, d: 2 }, { n: 5, d: 8 })).toBe('right')
 })
 
 test('two of the five explanations hold up', () => {

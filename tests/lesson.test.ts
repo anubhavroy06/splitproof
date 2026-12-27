@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { buildReport, canEnter, createRun, currentPhase, discovery, reduce, type Action, type Run } from '../src/domain/lesson'
+import { buildReport, canEnter, createRun, currentPhase, discovery, needsWords, reduce, type Action, type Run } from '../src/domain/lesson'
 
 const play = (run: Run, ...actions: Action[]) => actions.reduce(reduce, run)
 
@@ -125,6 +125,56 @@ describe('evidence', () => {
     expect(buildReport(done).transfer.results).toMatchObject({ correct: 2, justified: 1 })
     const practiced = play(done, { type: 'practice/commit', id: 'T1', pick: 'right', reason: 'half' }, ...perfect)
     expect(buildReport(practiced)).toMatchObject({ practiceCount: 1, transfer: { results: { correct: 2, justified: 1 } } })
+  })
+
+  test('own words are asked for once, before the second reason, and never change a score', () => {
+    const second = play(createRun(), ...toTransfer, ...answer('right', 'half'), ...answer('left', 'units').slice(0, 3))
+    expect(needsWords(second)).toBe(true)
+    for (const text of ['', '   ', 'x'.repeat(281)]) {
+      expect(reduce(second, { type: 'transfer/words', words: { how: 'written', text } })).toBe(second)
+    }
+    const results = [
+      { how: 'written', text: '<b>35 pieces</b>' } as const, { how: 'aloud' } as const, { how: 'skipped' } as const,
+    ].map((words) => {
+      const saved = play(second, { type: 'transfer/words', words })
+      expect(needsWords(saved)).toBe(false)
+      expect(saved.events).toBe(second.events)
+      expect(reduce(saved, { type: 'transfer/words', words: { how: 'aloud' } })).toBe(saved)
+      const done = play(saved, ...answer('left', 'units').slice(3), ...answer('equal', 'equiv'))
+      expect(buildReport(done).words).toEqual(words)
+      return buildReport(done).transfer
+    })
+    expect(results[1]).toEqual(results[0])
+    expect(results[2]).toEqual(results[0])
+  })
+
+  test('random action sequences never change a committed first attempt', () => {
+    let seed = 7
+    const next = (size: number) => (seed = (seed * 48271) % 2147483647) % size
+    const pool: Action[] = [
+      ...toTransfer, ...perfect, ...answer('left', 'digits'), ...answer('equal', 'gap'),
+      ...trial(5, 'left'), ...trial(6, 'equal'), ...trial(5, 'left', 'B'), { type: 'explain/retry' },
+      { type: 'transfer/words', words: { how: 'skipped' } }, { type: 'lab/hint', lab: 'A' }, { type: 'lab/guide', lab: 'A' },
+      { type: 'practice/commit', id: 'T1', pick: 'right', reason: 'half' },
+    ]
+    let finished = 0
+    for (let round = 0; round < 60; round++) {
+      let run = round % 2 ? createRun() : play(createRun(), ...toTransfer)
+      let entry = ''
+      let first: string[] = []
+      for (let step = 0; step < 400; step++) {
+        run = reduce(run, pool[next(pool.length)] as Action)
+        const answers = run.events.filter(({ type }) => type === 'transfer').map((event) => JSON.stringify(event))
+        expect(answers.slice(0, first.length)).toEqual(first)
+        expect(answers.length).toBeLessThanOrEqual(3)
+        first = answers
+        const opening = JSON.stringify(run.events.find(({ type }) => type === 'entry') ?? '')
+        if (entry !== '""' && entry !== '') expect(opening).toBe(entry)
+        entry = opening
+      }
+      if (run.transfer.stage === 'done') finished++
+    }
+    expect(finished).toBeGreaterThan(20)
   })
 
   test('guidance and mirror practice never change the three fresh items', () => {

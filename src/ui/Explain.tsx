@@ -101,7 +101,7 @@ export function Explain({ run, dispatch, go }: ScreenProps) {
         Why did the answer change?
       </h1>
       <p className="lead">
-        <MathText>3/5 was greater than 2/4, but 3/7 is not.</MathText> Pick the reason that holds up.
+        <MathText>3/5 was greater than 2/4, but 3/7 is not.</MathText> Which argument proves that <MathText>2/4 is greater than 3/7?</MathText>
       </p>
       <RadioSet<ExplainId>
         legend={<span className="sr-only">Choose a reason</span>}

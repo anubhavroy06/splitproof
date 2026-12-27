@@ -104,33 +104,33 @@ export interface ExplainOption {
 export const EXPLAIN_OPTIONS: readonly ExplainOption[] = [
   {
     id: 'denominator',
-    text: 'A bigger bottom number always makes any fraction smaller.',
+    text: 'I compared the bottom numbers. 7 is more than 4, so 3/7 is less than 2/4.',
     feedback:
-      'That goes too far. 5/8 has a bigger bottom number than 1/2, yet 5/8 is greater. The idea only works here because the top number and the whole both stayed fixed.',
+      'The bottom number tells you the size of one piece, but not how many pieces there are. 5/8 has a bigger bottom number than 1/2, yet 5/8 is greater. What else has to be compared?',
   },
   {
     id: 'half',
-    text: 'Three pieces of the same whole got smaller. At 3/6 they reach one half, and at 3/7 they fall short.',
+    text: 'I compared each with one half. 3/7 is less than one half, and 2/4 is one half.',
     feedback:
-      'That fits. The top number and the whole stayed fixed, so more parts meant smaller pieces. The order changed when the left side crossed one half.',
+      'That fits. Half of 7 is 3.5, so three sevenths fall short of one half. The order changed when the left side crossed one half.',
   },
   {
     id: 'missing',
-    text: '3/7 is missing four pieces and 2/4 is missing two. Fewer missing pieces always means a greater fraction.',
+    text: 'I counted the missing pieces. 3/7 is missing 4, and 2/4 is missing only 2.',
     feedback:
-      'Counting missing pieces ignores their size. 1/2 is missing one piece and 8/10 is missing two, yet 8/10 is greater.',
+      'Counting missing pieces ignores their size. 1/2 is missing one piece and 8/10 is missing two, yet 8/10 is greater. How big is each missing piece?',
   },
   {
     id: 'units',
-    text: 'Use fourteenths. 3/7 is 6/14 and 2/4 is 7/14, so the right side has one more equal piece.',
+    text: 'I renamed both in fourteenths. 3/7 is 6/14, and 2/4 is the same as 7/14.',
     feedback:
       'That fits. With equal-sized pieces you can compare the counts directly, and 7 is one more than 6.',
   },
   {
     id: 'whole',
-    text: 'The left fraction now describes a different whole, so its size cannot be compared.',
+    text: 'I looked at the two wholes. One is cut into 7 parts, and the other into 4.',
     feedback:
-      'The whole never changed. Both strips are the same length. What changed is how many equal parts the left one is cut into.',
+      'The number of cuts does not change the whole. Both strips are the same length. How much of each strip is covered?',
   },
 ]
 
@@ -141,17 +141,17 @@ export interface TransferItem {
   readonly explanation: string
 }
 
-const UNSURE = 'I went by how the two fractions looked. I do not have a reason that I could prove yet.'
+const UNSURE = 'I’m not sure yet.'
 
 export const TRANSFER_ITEMS: readonly TransferItem[] = [
   {
     id: 'T1',
     pair: [{ n: 4, d: 9 }, { n: 3, d: 5 }],
     reasons: [
-      { id: 'gap', text: 'The gaps are 9 − 4 = 5 and 5 − 3 = 2. A smaller gap always means a greater fraction.' },
+      { id: 'gap', text: 'I counted the missing pieces. 4/9 is missing 5, and 3/5 is missing 2.' },
+      { id: 'digits', text: 'I compared tops, then bottoms. 4 is more than 3, and 9 is more than 5.' },
+      { id: 'half', text: 'I compared each with one half. 4/9 is less than one half, and 3/5 is more.' },
       { id: 'unsure', text: UNSURE },
-      { id: 'half', text: 'Use one half as a marker. The left fraction is below it, and the right fraction is above it.' },
-      { id: 'digits', text: 'Look at 4 and 9 next to 3 and 5. Larger numbers always mean a greater fraction.' },
     ],
     explanation: '4/9 is just under one half, because half of 9 is 4.5. 3/5 is over one half, because half of 5 is 2.5.',
   },
@@ -159,9 +159,9 @@ export const TRANSFER_ITEMS: readonly TransferItem[] = [
     id: 'T2',
     pair: [{ n: 5, d: 8 }, { n: 4, d: 7 }],
     reasons: [
-      { id: 'digits', text: 'Look at 5 and 8 next to 4 and 7. Larger numbers always mean a greater fraction.' },
-      { id: 'units', text: 'Use fifty-sixths. The left fraction is 35/56, and the right fraction is 32/56.' },
-      { id: 'gap', text: 'The gaps are 8 − 5 = 3 and 7 − 4 = 3. Equal gaps always mean equal fractions.' },
+      { id: 'units', text: 'I renamed both in fifty-sixths. 5/8 is 35/56, and 4/7 is 32/56.' },
+      { id: 'digits', text: 'I compared tops, then bottoms. 5 is more than 4, and 8 is more than 7.' },
+      { id: 'gap', text: 'I counted the missing pieces. 5/8 is missing 3, and 4/7 is missing 3.' },
       { id: 'unsure', text: UNSURE },
     ],
     explanation: '5/8 is 35/56 and 4/7 is 32/56. The pieces are now the same size, so 35 of them beats 32.',
@@ -170,11 +170,26 @@ export const TRANSFER_ITEMS: readonly TransferItem[] = [
     id: 'T3',
     pair: [{ n: 3, d: 6 }, { n: 4, d: 8 }],
     reasons: [
+      { id: 'digits', text: 'I compared tops, then bottoms. 3 is less than 4, and 6 is less than 8.' },
+      { id: 'equiv', text: 'I simplified both fractions. 3/6 is one half, and 4/8 is one half.' },
+      { id: 'gap', text: 'I counted the missing pieces. 3/6 is missing 3, and 4/8 is missing 4.' },
       { id: 'unsure', text: UNSURE },
-      { id: 'digits', text: 'Look at 4 and 8 next to 3 and 6. Larger numbers always mean a greater fraction.' },
-      { id: 'gap', text: 'The gaps are 6 − 3 = 3 and 8 − 4 = 4. A smaller gap always means a greater fraction.' },
-      { id: 'equiv', text: 'Simplify each fraction. The left one becomes one half, and the right one becomes one half.' },
     ],
     explanation: '3 is half of 6, and 4 is half of 8. Both fractions name the same amount.',
   },
 ]
+
+export const reasonText = (id: TransferId, reason: ReasonId): string =>
+  TRANSFER_ITEMS.find((item) => item.id === id)?.reasons.find((option) => option.id === reason)?.text ?? ''
+
+/** One question for the learner, chosen from what was selected and nothing else. */
+export function followUp(reason: ReasonId, valid: boolean, correct: boolean): string {
+  if (valid) {
+    return correct
+      ? 'Can you prove it a second way?'
+      : 'Your reason can settle this. Read it again and check which side it supports.'
+  }
+  if (reason === 'digits') return 'Try your rule on 4/9 and 3/5. What does it pick? Which is greater?'
+  if (reason === 'gap') return 'Try your rule on 1/2 and 5/8. What does it pick? Which is greater?'
+  return 'Which pieces are bigger? How far is each fraction from one half?'
+}

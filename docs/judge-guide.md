@@ -11,9 +11,9 @@
 
 ## Two more minutes
 
-1. Select **Explain why it changed**. Try the "always makes any fraction smaller" option to see why it goes too far, then retry.
-2. Select **Try fresh fractions** and answer three pairs. No feedback appears until all three are saved.
-3. Give one right choice with a weak reason. The evidence card counts the comparison, but not the reasoning.
+1. Select **Explain why it changed**. Try "I compared the bottom numbers" to see what it leaves out, then retry.
+2. Select **Try fresh fractions** and answer three pairs. For the second pair, explain in your own words before the listed reasons appear. No feedback appears until all three are saved.
+3. Give one right choice with a weak reason. The evidence card shows the exact reason you selected and one question to ask next.
 4. Open **Try the mirror challenge**. The number that breaks the rule is different this time.
 
 ## For teachers

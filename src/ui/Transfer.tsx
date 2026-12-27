@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { compare, type Comparison } from '../domain/fractions'
-import { buildReport } from '../domain/lesson'
+import { WORDS_ITEM, buildReport, needsWords } from '../domain/lesson'
 import { checkTransfer, isCorrectPick, isValidReason, type ReasonId } from '../domain/scoring'
-import { TRANSFER_ITEMS, type TransferItem } from '../content/lesson'
+import { TRANSFER_ITEMS, followUp, reasonText, type TransferItem } from '../content/lesson'
 import { orderSentence, sideSymbol } from '../content/words'
 import { CommitButton, ComparisonChoice, ConfidenceChoice, RadioSet, useFocusOnChange } from './controls'
 import { MathText } from './Fraction'
 import { NumberLine } from './NumberLine'
+import { InMyWords, WordsStep } from './Words'
 import type { ScreenProps } from './Demo'
 
 const reasonOptions = (item: TransferItem) =>
@@ -18,6 +19,23 @@ export function resultLine(item: TransferItem, pick: Comparison, reason: ReasonI
   if (isValidReason(item.id, reason)) return 'The reason is sound, but the choice does not match it.'
   return 'Not this time. Look at the strips to see why.'
 }
+
+/** The exact reason the learner selected, with one question that suits it. */
+export function SelectedReason({ item, pick, reason }: { item: TransferItem; pick: Comparison; reason: ReasonId }) {
+  return (
+    <>
+      <p>
+        I selected: <q><MathText>{reasonText(item.id, reason)}</MathText></q>
+      </p>
+      <p>
+        <b className="next-label">Next question:</b>{' '}
+        <MathText>{followUp(reason, isValidReason(item.id, reason), isCorrectPick(item.id, pick))}</MathText>
+      </p>
+    </>
+  )
+}
+
+const PROVES = 'Which argument proves the comparison?'
 
 function Practice({ item, dispatch }: { item: TransferItem; dispatch: ScreenProps['dispatch'] }) {
   const [open, setOpen] = useState(false)
@@ -69,7 +87,7 @@ function Practice({ item, dispatch }: { item: TransferItem; dispatch: ScreenProp
             error={tried && !pick ? 'Choose a fraction or Equal first.' : null}
           />
           <RadioSet<ReasonId>
-            legend="Which reason proves it?"
+            legend={PROVES}
             variant="list"
             value={reason}
             onChange={setReason}
@@ -96,7 +114,7 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
   const [triedAt, setTriedAt] = useState<string | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const { transfer } = run
-  const stageKey = transfer.stage === 'done' ? 'done' : `${transfer.stage}${transfer.index}`
+  const stageKey = transfer.stage === 'done' ? 'done' : `${needsWords(run) ? 'words' : transfer.stage}${transfer.index}`
   const tried = triedAt === stageKey
   useFocusOnChange(heading, stageKey)
 
@@ -128,6 +146,8 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
                   <p>
                     <MathText>{item.explanation}</MathText>
                   </p>
+                  <SelectedReason item={item} pick={result.pick} reason={result.reason} />
+                  {item.id === WORDS_ITEM && <InMyWords words={run.words} />}
                   <Practice item={item} dispatch={dispatch} />
                 </div>
               </li>
@@ -139,7 +159,25 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
   }
 
   const item = TRANSFER_ITEMS[transfer.index] as TransferItem
+  const title = `On your own: ${transfer.index + 1} of ${TRANSFER_ITEMS.length}`
   const saved = transfer.index > 0 && transfer.stage === 'choice'
+  const locked = transfer.stage === 'reason' && (
+    <p className="lead">
+      <MathText>{`Comparing ${item.pair[0].n}/${item.pair[0].d} and ${item.pair[1].n}/${item.pair[1].d}.`}</MathText>{' '}
+      You locked in <MathText>{sideSymbol(transfer.pick, item.pair)}</MathText>.
+    </p>
+  )
+  if (needsWords(run)) {
+    return (
+      <div className="screen screen-narrow">
+        <h1 ref={heading} tabIndex={-1}>
+          {title}
+        </h1>
+        {locked}
+        <WordsStep onDone={(words) => dispatch({ type: 'transfer/words', words })} />
+      </div>
+    )
+  }
   return (
     <form
       key={stageKey}
@@ -152,7 +190,7 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
       }}
     >
       <h1 ref={heading} tabIndex={-1}>
-        On your own: {transfer.index + 1} of {TRANSFER_ITEMS.length}
+        {title}
       </h1>
       {transfer.stage === 'choice' ? (
         <>
@@ -177,12 +215,9 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
         </>
       ) : (
         <>
-          <p className="lead">
-            <MathText>{`Comparing ${item.pair[0].n}/${item.pair[0].d} and ${item.pair[1].n}/${item.pair[1].d}.`}</MathText>{' '}
-            You locked in <MathText>{sideSymbol(transfer.pick, item.pair)}</MathText>.
-          </p>
+          {locked}
           <RadioSet<ReasonId>
-            legend="Which reason best proves the comparison?"
+            legend={PROVES}
             variant="list"
             value={transfer.reason}
             onChange={(reason) => dispatch({ type: 'transfer/reason', reason })}

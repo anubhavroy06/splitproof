@@ -118,11 +118,11 @@ test('visiting the guide or the first page keeps the run, and reset needs confir
 })
 
 const choices: [RegExp, RegExp][] = [
-  [/bigger bottom number always/, /goes too far/],
-  [/Three pieces of the same whole/, /That fits/],
-  [/missing four pieces/, /ignores their size/],
-  [/Use fourteenths/, /That fits/],
-  [/different whole/, /whole never changed/],
+  [/compared the bottom numbers/, /size of one piece/],
+  [/compared each with one half/, /That fits/],
+  [/counted the missing pieces/, /ignores their size/],
+  [/renamed both in fourteenths/, /That fits/],
+  [/looked at the two wholes/, /does not change the whole/],
 ]
 test.each(choices)('explanation %s has its own feedback', async (option, feedback) => {
   await enterLab()
