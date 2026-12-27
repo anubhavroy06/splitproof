@@ -6,15 +6,19 @@ import { Explain } from './ui/Explain'
 import { Transfer } from './ui/Transfer'
 import { Report } from './ui/Report'
 import { Guide } from './ui/Guide'
+import { Rules } from './ui/Rules'
+import { Mystery } from './ui/Mystery'
+import { chooseSecret, createMystery, reduceMystery } from './domain/mystery'
+import { randomUnit } from './ui/random'
 import { CommitButton } from './ui/controls'
 
-type Route = Phase | 'guide' | 'unknown'
+type Route = Phase | 'rules' | 'mystery' | 'guide' | 'unknown'
 
 const STEPS: readonly { phase: Phase; label: string }[] = [
   { phase: 'demo', label: 'Puzzle' },
   { phase: 'lab', label: 'Test' },
   { phase: 'explain', label: 'Explain' },
-  { phase: 'transfer', label: 'On your own' },
+  { phase: 'transfer', label: 'New pairs' },
   { phase: 'report', label: 'Evidence' },
 ]
 
@@ -25,6 +29,10 @@ const TITLES: Readonly<Record<Route, string>> = {
   transfer: 'On your own',
   report: 'My evidence',
   remix: 'Mirror challenge',
+  'lab-c': 'Test Sam’s rule',
+  'lab-d': 'Test Ravi’s rule',
+  rules: 'Three rules to break',
+  mystery: 'Mystery Player',
   guide: 'Guide',
   unknown: 'Page not found',
 }
@@ -55,6 +63,7 @@ function Mark() {
 export function App() {
   const [run, dispatch] = useReducer(reduce, undefined, createRun)
   const route = parseRoute(useSyncExternalStore(subscribe, readHash))
+  const [mystery, play] = useReducer(reduceMystery, undefined, () => createMystery(chooseSecret(randomUnit)))
   const main = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const lastFocus = useRef<{ route: Route; run: number } | null>(null)
@@ -73,7 +82,9 @@ export function App() {
     main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
   }, [route, generation])
 
-  const locked = route !== 'guide' && route !== 'unknown' && !canEnter(run, route)
+  const inLesson = route !== 'guide' && route !== 'unknown' && route !== 'rules' && route !== 'mystery'
+  const inLearn = inLesson || route === 'rules'
+  const locked = inLesson && !canEnter(run, route)
   const started = run.events.length > 0
   const active = currentPhase(run)
   const askReset = () => dialog.current?.showModal()
@@ -103,6 +114,14 @@ export function App() {
           <Mark />
           <span>SplitProof</span>
         </a>
+        <nav className="places" aria-label="Main">
+          <a href={`#${active}`} aria-current={inLearn ? 'true' : undefined}>
+            Learn
+          </a>
+          <a href="#mystery" aria-current={route === 'mystery' ? 'page' : undefined}>
+            Mystery Player
+          </a>
+        </nav>
         <div className="header-links">
           <a href="#guide" aria-current={route === 'guide' ? 'page' : undefined}>
             Guide
@@ -115,7 +134,7 @@ export function App() {
         </div>
       </header>
 
-      <nav className="steps" aria-label="Steps">
+      {inLearn && <nav className="steps" aria-label="Steps">
         <ol>
           {STEPS.map(({ phase, label }) => {
             const available = canEnter(run, phase) && (phase !== 'report' || started)
@@ -135,7 +154,7 @@ export function App() {
             )
           })}
         </ol>
-      </nav>
+      </nav>}
 
       <main id="main" ref={main} tabIndex={-1} key={generation}>
         {route === 'unknown' ? (
@@ -170,8 +189,16 @@ export function App() {
           <Report {...props} />
         ) : route === 'remix' ? (
           <Lab key="B" lab="B" {...props} />
+        ) : route === 'lab-c' ? (
+          <Lab key="C" lab="C" {...props} />
+        ) : route === 'lab-d' ? (
+          <Lab key="D" lab="D" {...props} />
+        ) : route === 'rules' ? (
+          <Rules {...props} />
+        ) : route === 'mystery' ? (
+          <Mystery state={mystery} dispatch={play} />
         ) : (
-          <Guide onReset={askReset} />
+          <Guide {...props} />
         )}
       </main>
 

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { buildReport, canEnter, createRun, currentPhase, discovery, needsWords, reduce, type Action, type Run } from '../src/domain/lesson'
+import type { LabId } from '../src/domain/fractions'
 
 const play = (run: Run, ...actions: Action[]) => actions.reduce(reduce, run)
 
@@ -10,7 +11,7 @@ const toLab: Action[] = [
   { type: 'entry/identify', answer: 'no' },
   { type: 'advance', from: 'demo' },
 ]
-const trial = (k: number, prediction: 'left' | 'right' | 'equal', lab: 'A' | 'B' = 'A'): Action[] => [
+const trial = (k: number, prediction: 'left' | 'right' | 'equal', lab: LabId = 'A'): Action[] => [
   { type: 'lab/set', lab, k },
   { type: 'lab/predict', lab, prediction },
   { type: 'lab/commit', lab },
@@ -125,6 +126,21 @@ describe('evidence', () => {
     expect(buildReport(done).transfer.results).toMatchObject({ correct: 2, justified: 1 })
     const practiced = play(done, { type: 'practice/commit', id: 'T1', pick: 'right', reason: 'half' }, ...perfect)
     expect(buildReport(practiced)).toMatchObject({ practiceCount: 1, transfer: { results: { correct: 2, justified: 1 } } })
+  })
+
+  test('two more rules open after the first is broken, or from the guide, and stay out of the fresh results', () => {
+    const lab = play(createRun(), ...toLab)
+    expect(canEnter(lab, 'lab-c')).toBe(false)
+    expect(play(lab, ...trial(5, 'right', 'C'))).toBe(lab)
+    const preview = reduce(createRun(), { type: 'labs/preview' })
+    expect(canEnter(preview, 'lab-d')).toBe(true)
+    expect(buildReport(preview).status).toBe('empty')
+    const broken = play(lab, ...trial(7, 'right'), ...trial(3, 'left', 'C'), ...trial(4, 'equal', 'C'), ...trial(5, 'left', 'C'), ...trial(4, 'right', 'D'))
+    const { labs } = buildReport(broken)
+    expect(labs.C.trials.map(({ outcome }) => outcome)).toEqual(['agree', 'tie', 'minimal'])
+    expect(labs.C.predictedCorrectly).toBe(2)
+    expect([labs.C.discovery, labs.D.discovery, labs.B.discovery]).toEqual(['own', 'own', 'none'])
+    expect(currentPhase(broken)).toBe('lab')
   })
 
   test('own words are asked for once, before the second reason, and never change a score', () => {

@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import {
   classifyLab,
   compare,
+  applyRule,
   firstReversal,
+  labRule,
   labPair,
   labSettings,
-  shortcut,
   type Comparison,
   type LabId,
 } from '../domain/fractions'
@@ -15,7 +16,8 @@ import { fractionName, orderSentence, sideSymbol } from '../content/words'
 import { CommitButton, RadioSet, useFocusOnChange } from './controls'
 import { NumberLine } from './NumberLine'
 import { Fraction, MathText } from './Fraction'
-import { Votes } from './players'
+import { PlayerMark, Votes } from './players'
+import { PLAYER_OF, PLAYER_RULE } from '../content/rules'
 import type { ScreenProps } from './Demo'
 
 export function EvidenceReplay({ lab, k }: { lab: LabId; k: number }) {
@@ -43,6 +45,7 @@ export function EvidenceReplay({ lab, k }: { lab: LabId; k: number }) {
 }
 
 export function WorkedExample({ lab }: { lab: LabId }) {
+  const rule = labRule(lab)
   const settings = labSettings(lab)
   const last = firstReversal(lab)
   const steps = settings.slice(0, last === undefined ? settings.length : settings.indexOf(last) + 1)
@@ -59,8 +62,8 @@ export function WorkedExample({ lab }: { lab: LabId }) {
             <li key={k}>
               <NumberLine left={pair[0]} right={pair[1]} />
               <p>
-                <MathText>{orderSentence(compare(...pair), pair)}</MathText> Jo picks{' '}
-                <MathText>{sideSymbol(shortcut(...pair) === 'left' ? 'left' : 'right', pair)}</MathText>.
+                <MathText>{orderSentence(compare(...pair), pair)}</MathText> {PLAYER_OF[rule]} picks{' '}
+                <MathText>{sideSymbol(applyRule(rule, ...pair) === 'left' ? 'left' : 'right', pair)}</MathText>.
               </p>
             </li>
           )
@@ -91,7 +94,7 @@ export function TrialTable({ lab, trials }: { lab: LabId; trials: readonly Trial
           return (
             <tr key={index}>
               <th scope="row">
-                <Fraction value={lab === 'A' ? pair[0] : pair[1]} />
+                <Fraction value={LAB_COPY[lab].moving === 'left' ? pair[0] : pair[1]} />
                 {trial.repeat && <span className="tag">repeat</span>}
               </th>
               <td>
@@ -113,6 +116,7 @@ export function TrialTable({ lab, trials }: { lab: LabId; trials: readonly Trial
 
 export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
   const copy = LAB_COPY[lab]
+  const optional = lab === 'C' || lab === 'D'
   const state = run.labs[lab]
   const open = isLabOpen(run, lab)
   const [tried, setTried] = useState(false)
@@ -152,6 +156,12 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
     </CommitButton>
   )
 
+  const leave = lab !== 'A' && (
+    <CommitButton className="button button-main" onClick={() => go(optional ? 'rules' : 'report')}>
+      {optional ? 'Back to the three rules' : 'Back to my evidence'}
+    </CommitButton>
+  )
+
   if (!open) {
     return (
       <div className="screen">
@@ -170,6 +180,14 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
     <div className="screen">
       <h1 tabIndex={-1}>{copy.title}</h1>
       <p className="lead">{copy.question}</p>
+      {optional && (
+        <p className="rule-line">
+          <PlayerMark name={PLAYER_OF[labRule(lab)]} />
+          <span>
+            <strong>{PLAYER_OF[labRule(lab)]}’s rule:</strong> {PLAYER_RULE[labRule(lab)]}
+          </span>
+        </p>
+      )}
       <div className="split lab-split">
         <form
           noValidate
@@ -182,11 +200,11 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
           }}
         >
           <div className="bench">
-            <span className={lab === 'A' ? 'bench-live' : ''}>
+            <span className={copy.moving === 'left' ? 'bench-live' : ''}>
               <Fraction value={pair[0]} size="large" />
             </span>
             <span className="bench-versus">and</span>
-            <span className={lab === 'B' ? 'bench-live' : ''}>
+            <span className={copy.moving === 'right' ? 'bench-live' : ''}>
               <Fraction value={pair[1]} size="large" />
             </span>
           </div>
@@ -261,7 +279,7 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
               <h2 id={`result-${lab}`} ref={resultHeading} tabIndex={-1}>
                 {outcome.heading}
               </h2>
-              <Votes pair={pair} />
+              <Votes pair={pair} rule={labRule(lab)} />
               <p className="prediction">
                 {state.prediction === truth ? (
                   '✓ Your prediction matched.'
@@ -276,11 +294,7 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
               <p>{outcome.body}</p>
               <div className="actions">
                 {lab === 'A' && found !== 'none' && finish}
-                {lab === 'B' && found !== 'none' && (
-                  <CommitButton className="button button-main" onClick={() => go('report')}>
-                    Back to my evidence
-                  </CommitButton>
-                )}
+                {found !== 'none' && leave}
                 <CommitButton
                   onClick={() => {
                     dispatch({ type: 'lab/edit', lab })
@@ -333,11 +347,7 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
             <div className="actions">
               <p className="small">Recorded as a guided solution.</p>
               {!revealed && lab === 'A' && finish}
-              {!revealed && lab === 'B' && (
-                <CommitButton className="button button-main" onClick={() => go('report')}>
-                  Back to my evidence
-                </CommitButton>
-              )}
+              {!revealed && leave}
             </div>
           )}
           {found === 'own' && !revealed && lab === 'A' && finish}
@@ -347,6 +357,11 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
       {lab === 'B' && (
         <p>
           <a href="#report">Leave practice and return to my evidence</a>
+        </p>
+      )}
+      {optional && found === 'none' && (
+        <p>
+          <a href="#rules">Leave this rule and return to the three rules</a>
         </p>
       )}
     </div>

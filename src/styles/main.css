@@ -48,6 +48,11 @@ h1:focus, h2:focus, main:focus, div:focus, fieldset:focus { outline: none; }
 .header-links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
 .link-button { justify-self: start; background: none; border: 0; padding: 0; min-height: 44px; color: var(--action-dark); text-decoration: underline; text-underline-offset: 0.18em; }
 
+.places { display: flex; gap: 0.25rem; margin-right: auto; margin-left: 0.75rem; }
+.places a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.75rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-weight: 700; }
+.places a:hover { background: #efe7d3; }
+.places a[aria-current] { background: var(--ink); color: var(--paper); }
+
 .steps ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; border-bottom: 1px solid var(--rule); }
 .steps li { flex: 1 1 auto; font-size: 0.9375rem; }
 .steps a, .steps li > span { display: flex; align-items: center; min-height: 44px; padding-right: 0.5rem; border-bottom: 4px solid transparent; margin-bottom: -1px; }
@@ -99,6 +104,32 @@ h1:focus, h2:focus, main:focus, div:focus, fieldset:focus { outline: none; }
 .player-mark { width: 32px; height: 32px; flex: none; }
 .mark-mira { fill: var(--blue); }
 .mark-jo { fill: var(--ink); }
+.mark-sam { fill: #2f5d3a; }
+.mark-ravi { fill: #6b3f7d; }
+.rule-line { display: flex; gap: 0.75rem; align-items: center; max-width: 50rem; }
+.rule-shelf { list-style: none; padding: 0; display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+.rule-shelf li { display: grid; gap: 0.6rem; align-content: start; border-top: 3px solid var(--ink); padding-top: 1rem; }
+.rule-shelf h2 { display: flex; align-items: center; gap: 0.6rem; }
+.voice { font: 500 1.1875rem/1.4 var(--display); }
+
+.mystery-ask, .answer, .board { display: grid; gap: 0.9rem; align-content: start; }
+.pair-builder { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding-block: 0.5rem; }
+.picker { display: grid; gap: 0.4rem; width: 5.5rem; }
+.picker-bar { border-top: 4px solid var(--ink); }
+.picker select { min-height: 56px; width: 100%; padding-inline: 0.75rem 0.25rem; border: 2px solid var(--edge); border-radius: 6px; background: var(--sheet); color: inherit; font: 600 1.75rem/1.2 var(--display); }
+.answer { border-left: 4px solid var(--ink); padding-left: 1rem; }
+.says { font: 600 1.5rem/1.6 var(--display); }
+.suspect { position: relative; display: block; margin-top: 0.6rem; cursor: pointer; }
+.suspect input { position: absolute; left: 0.9rem; top: 1rem; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--action); }
+.suspect-face { display: grid; gap: 0.15rem; border: 2px solid var(--edge); border-radius: 6px; background: var(--sheet); padding: 0.75rem 1rem 0.75rem 3.1rem; }
+.suspect-state { font-weight: 700; font-size: 0.9375rem; }
+.suspect input:checked + .suspect-face { background: transparent; border-style: dashed; }
+.suspect input:checked + .suspect-face strong { text-decoration: line-through; }
+.name-rule .radio-options { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.board-status:empty { display: none; }
+.board-status { font-weight: 700; line-height: 1.75; }
+.mystery-tests { padding-left: 1.4rem; display: grid; gap: 0.5rem; line-height: 1.9; }
+
 .mark-letter { fill: #fff; font: 700 17px 'Atkinson', sans-serif; }
 .ask { display: grid; gap: 0.9rem; }
 .rules-section { display: grid; gap: 1rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
@@ -192,6 +223,8 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
 @media (max-width: 26rem) {
   .site-header, .steps, main { padding-inline: 1rem; }
   .steps li { font-size: 0.875rem; }
+  .places { order: 3; flex-basis: 100%; margin: 0; }
+  .places a { flex: 1 1 auto; justify-content: center; padding-inline: 0.4rem; }
   .steps a, .steps li > span { padding-right: 0.2rem; }
   .header-links { gap: 0.6rem; }
   .screen { gap: 1rem; }
@@ -207,7 +240,7 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   .radio-option input:checked + .radio-face, .stepper-values input:checked + span { outline: 3px solid Highlight; }
 }
 @media print {
-  .site-header, .steps, .actions, .skip-link, .no-print { display: none; }
+  .site-header, .steps, .places, .actions, .skip-link, .no-print { display: none; }
   body { background: #fff; font-size: 11pt; }
   .screen { padding: 0; gap: 0.75rem; }
   .report-section, .review, .votes, tr, .number-line { break-inside: avoid; }

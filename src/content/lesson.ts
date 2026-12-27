@@ -14,6 +14,7 @@ export interface LabCopy {
   readonly note: string
   readonly control: string
   readonly part: 'top' | 'bottom'
+  readonly moving: 'left' | 'right'
   readonly hints: readonly [string, string]
   readonly outcomes: Readonly<Record<Classification, { heading: string; body: string }>>
   readonly because: Readonly<Record<Classification, string>>
@@ -27,6 +28,7 @@ export const LAB_COPY: Readonly<Record<LabId, LabCopy>> = {
     note: 'Smallest means closest to the starting 5, in whatever order you test. A tie is a useful clue, but it is not an opposite choice.',
     control: 'Bottom number of the left fraction',
     part: 'bottom',
+    moving: 'left',
     hints: [
       'You always take three pieces. What happens to each piece when the same whole is cut into more equal parts?',
       'Compare each fraction with one half. Which side of one half does it sit on?',
@@ -63,6 +65,7 @@ export const LAB_COPY: Readonly<Record<LabId, LabCopy>> = {
     note: 'Smallest change means closest to the starting 8. This is practice. It does not alter your saved answers.',
     control: 'Top number of the right fraction',
     part: 'top',
+    moving: 'right',
     hints: [
       'The pieces stay the same size this time. What changes when you take fewer of them?',
       'Rename 3/5 in tenths, then compare the number of pieces.',
@@ -92,6 +95,80 @@ export const LAB_COPY: Readonly<Record<LabId, LabCopy>> = {
       other: 'The right side takes fewer tenths than 3/5, which is 6/10.',
     },
     replay: 'The pieces stay the same size. Taking fewer of them makes the right side smaller.',
+  },
+  C: {
+    title: 'Can you break Sam’s rule?',
+    question: 'What is the smallest top number that makes Mira and Sam choose opposite sides?',
+    note: 'Smallest means closest to the starting 3. A tie is a useful clue, but it is not an opposite choice.',
+    control: 'Top number of the right fraction',
+    part: 'top',
+    moving: 'right',
+    hints: [
+      'Sam counts missing pieces. Is one missing half the same size as one missing eighth?',
+      'Rename 1/2 in eighths, then compare the number of pieces.',
+    ],
+    outcomes: {
+      agree: {
+        heading: 'They still agree',
+        body: 'Sam’s rule works here. What happens to the right side as you add eighths?',
+      },
+      tie: {
+        heading: 'It is a tie, and Sam missed it',
+        body: 'The amounts are equal, but Sam still picked 1/2 because it is missing fewer pieces. Can you get opposite choices?',
+      },
+      minimal: {
+        heading: 'You split them',
+        body: 'They chose opposite sides, and no smaller edit does it. One missing half is bigger than three missing eighths.',
+      },
+      other: {
+        heading: 'They chose opposite sides',
+        body: 'That breaks Sam’s rule. Is there a smaller top number that also does it?',
+      },
+    },
+    because: {
+      agree: 'Three eighths fall short of one half, which is 4/8.',
+      tie: 'Four eighths and one half cover the same amount.',
+      minimal: '1/2 is the same as 4/8, and the right side has more eighths than that.',
+      other: '1/2 is the same as 4/8, and the right side has more eighths than that.',
+    },
+    replay: 'The pieces stay the same size. Each step fills one more eighth, but 1/2 is always missing fewer pieces.',
+  },
+  D: {
+    title: 'Can you break Ravi’s rule?',
+    question: 'What is the smallest top number that makes Mira and Ravi choose opposite sides?',
+    note: 'Smallest means closest to the starting 1. A tie is a useful clue, but it is not an opposite choice.',
+    control: 'Top number of the right fraction',
+    part: 'top',
+    moving: 'right',
+    hints: [
+      'Ravi is right that a third is bigger than a ninth. How many ninths would you need to cover the same amount?',
+      'Rename 1/3 in ninths, then compare the number of pieces.',
+    ],
+    outcomes: {
+      agree: {
+        heading: 'They still agree',
+        body: 'Ravi’s rule works here. What happens to the right side as you take more ninths?',
+      },
+      tie: {
+        heading: 'It is a tie, and Ravi missed it',
+        body: 'The amounts are equal, but Ravi still picked 1/3 because its pieces are bigger. Can you get opposite choices?',
+      },
+      minimal: {
+        heading: 'You split them',
+        body: 'They chose opposite sides, and no smaller edit does it. Enough small pieces can cover more than one big piece.',
+      },
+      other: {
+        heading: 'They chose opposite sides',
+        body: 'That breaks Ravi’s rule. Is there a smaller top number that also does it?',
+      },
+    },
+    because: {
+      agree: '1/3 is the same as 3/9, and the right side has fewer ninths than that.',
+      tie: 'Three ninths and one third cover the same amount.',
+      minimal: '1/3 is the same as 3/9, and the right side has more ninths than that.',
+      other: '1/3 is the same as 3/9, and the right side has more ninths than that.',
+    },
+    replay: 'The pieces stay the same size. Each step takes one more ninth, but Ravi only looks at the bottom numbers.',
   },
 }
 

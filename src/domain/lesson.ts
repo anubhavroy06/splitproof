@@ -3,6 +3,7 @@ import {
   compare,
   labPair,
   labSettings,
+  LAB_IDS,
   type Classification,
   type Comparison,
   type LabId,
@@ -18,7 +19,7 @@ import {
 
 export type Confidence = 'guessing' | 'unsure' | 'sure'
 export type ExplainId = 'half' | 'units' | 'denominator' | 'missing' | 'whole'
-export type Phase = 'demo' | 'lab' | 'explain' | 'transfer' | 'report' | 'remix'
+export type Phase = 'demo' | 'lab' | 'explain' | 'transfer' | 'report' | 'remix' | 'lab-c' | 'lab-d'
 
 const PICKS: readonly string[] = ['left', 'right', 'equal']
 /** The new pair that asks for the learner's own words before any options appear. */
@@ -92,6 +93,8 @@ export interface Run {
   readonly explain: ExplainState
   readonly transfer: TransferState
   readonly words: Words | null
+  /** Set when a teacher opens the optional labs from the guide. */
+  readonly preview: boolean
 }
 
 export type Action =
@@ -100,6 +103,7 @@ export type Action =
   | { type: 'entry/commit' }
   | { type: 'entry/identify'; answer: 'yes' | 'no' }
   | { type: 'advance'; from: 'demo' | 'lab' | 'explain' }
+  | { type: 'labs/preview' }
   | { type: 'lab/set'; lab: LabId; k: number }
   | { type: 'lab/predict'; lab: LabId; prediction: Comparison }
   | { type: 'lab/commit'; lab: LabId }
@@ -128,10 +132,11 @@ export function createRun(): Run {
   return {
     events: [],
     entry: { stage: 'choosing', pick: null, confidence: null },
-    labs: { A: freshLab('A'), B: freshLab('B') },
+    labs: { A: freshLab('A'), B: freshLab('B'), C: freshLab('C'), D: freshLab('D') },
     explain: { stage: 'choosing', pick: null },
     transfer: { stage: 'choice', index: 0, pick: null, confidence: null },
     words: null,
+    preview: false,
   }
 }
 
@@ -140,7 +145,7 @@ export function needsWords({ transfer, words }: Run): boolean {
   return transfer.stage === 'reason' && TRANSFER_IDS[transfer.index] === WORDS_ITEM && words === null
 }
 
-const isLab = (value: string): value is LabId => value === 'A' || value === 'B'
+const isLab = (value: string): value is LabId => (LAB_IDS as readonly string[]).includes(value)
 
 export function hasAdvanced(run: Run, from: 'demo' | 'lab' | 'explain'): boolean {
   return run.events.some((event) => event.type === 'advance' && event.from === from)
@@ -184,6 +189,9 @@ export function canEnter(run: Run, phase: Phase): boolean {
       return hasAdvanced(run, 'explain')
     case 'remix':
       return run.transfer.stage === 'done'
+    case 'lab-c':
+    case 'lab-d':
+      return run.preview || discovery(run, 'A') !== 'none'
   }
 }
 
@@ -196,7 +204,8 @@ export function currentPhase(run: Run): Phase {
 }
 
 export function isLabOpen(run: Run, lab: LabId): boolean {
-  return lab === 'A' ? canEnter(run, 'lab') && !hasAdvanced(run, 'lab') : canEnter(run, 'remix')
+  if (lab === 'A') return canEnter(run, 'lab') && !hasAdvanced(run, 'lab')
+  return canEnter(run, lab === 'B' ? 'remix' : 'lab-c')
 }
 
 const isExplainOpen = (run: Run) => canEnter(run, 'explain') && !hasAdvanced(run, 'explain')
@@ -241,6 +250,9 @@ export function reduce(run: Run, action: Action): Run {
     case 'advance':
       if (!canAdvance(run, action.from)) return run
       return { ...run, events: record(run, { type: 'advance', from: action.from }) }
+
+    case 'labs/preview':
+      return run.preview ? run : { ...run, preview: true }
 
     case 'lab/set':
       if (!isLab(action.lab) || !isLabOpen(run, action.lab)) return run
@@ -433,7 +445,7 @@ export function buildReport(run: Run): Report {
   return {
     status: complete ? 'complete' : events.length === 0 ? 'empty' : 'partial',
     entry: events.find((event) => event.type === 'entry') ?? null,
-    labs: { A: labEvidence(run, 'A'), B: labEvidence(run, 'B') },
+    labs: { A: labEvidence(run, 'A'), B: labEvidence(run, 'B'), C: labEvidence(run, 'C'), D: labEvidence(run, 'D') },
     explanations: events.flatMap((event) => (event.type === 'explain' ? [event.option] : [])),
     transfer: {
       completed: first.length,

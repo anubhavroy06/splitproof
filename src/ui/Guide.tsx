@@ -5,7 +5,11 @@ const IES = 'https://ies.ed.gov/ncee/wwc/PracticeGuide/15'
 const STRATEGIES = 'https://doi.org/10.1007/s10763-026-10734-3'
 const SOURCE = 'https://github.com/anubhavroy06/splitproof'
 
-export function Guide({ onReset }: Pick<ScreenProps, 'onReset'>) {
+export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | 'dispatch' | 'go'>) {
+  const preview = () => {
+    dispatch({ type: 'labs/preview' })
+    go('rules')
+  }
   return (
     <div className="screen guide">
       <h1 tabIndex={-1}>Guide</h1>
@@ -22,12 +26,15 @@ export function Guide({ onReset }: Pick<ScreenProps, 'onReset'>) {
           <li>Pick a reason, then compare three fresh pairs with no help.</li>
           <li>Read the evidence card.</li>
         </ol>
+        <p>
+          Then break <a href="#rules">two more rules</a>, or work out which rule the <a href="#mystery">Mystery Player</a> is using.
+        </p>
       </section>
 
       <section>
         <h2>For teachers</h2>
         <ul>
-          <li>Mira and Jo are invented, and their choices are scripted. They do not describe your student.</li>
+          <li>Mira, Jo, Sam, Ravi and the Mystery Player are invented, and their choices are scripted. They do not describe your student.</li>
           <li>Ask “What did your test show about Jo’s rule?” before you talk about the answer.</li>
           <li>Hints and guided solutions are allowed. The card records them next to the result.</li>
           <li>Choosing a reason from a list is weaker evidence than explaining it aloud, so ask for both.</li>
@@ -36,6 +43,8 @@ export function Guide({ onReset }: Pick<ScreenProps, 'onReset'>) {
             solution.
           </li>
         </ul>
+        <CommitButton onClick={preview}>Open all three rule labs</CommitButton>
+        <p className="small">Learners unlock the second and third rule by breaking the first one.</p>
       </section>
 
       <section>

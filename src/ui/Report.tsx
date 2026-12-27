@@ -1,4 +1,4 @@
-import { compare, labPair, shortcut, type LabId } from '../domain/fractions'
+import { applyRule, compare, labPair, labRule, type LabId } from '../domain/fractions'
 import {
   WORDS_ITEM,
   buildReport,
@@ -15,6 +15,7 @@ import { NumberLine } from './NumberLine'
 import { Votes } from './players'
 import { TrialTable } from './Lab'
 import { explanation } from './Explain'
+import { PLAYER_OF } from '../content/rules'
 import { SelectedReason, resultLine } from './Transfer'
 import { InMyWords } from './Words'
 import type { ScreenProps } from './Demo'
@@ -24,11 +25,13 @@ function assistance({ hints, discovery }: LabEvidence): string {
   return discovery === 'guided' ? `${opened}. Guided solution shown.` : `${opened}. No guided solution.`
 }
 
-function finding({ discovery, highlight }: LabEvidence): string {
+function finding(lab: LabId, { discovery, highlight }: LabEvidence): string {
   if (discovery === 'own') return 'I found the smallest change that makes the rules choose opposite sides.'
   if (discovery === 'guided') return 'I saw the smallest change in a guided solution.'
   if (highlight?.outcome === 'other') return 'I found opposite choices, but not yet with the smallest change.'
-  if (highlight?.outcome === 'tie') return 'I found a tie that Jo’s rule gets wrong. I have not found opposite choices yet.'
+  if (highlight?.outcome === 'tie') {
+    return `I found a tie that ${PLAYER_OF[labRule(lab)]}’s rule gets wrong. I have not found opposite choices yet.`
+  }
   return 'I have not separated the two rules yet.'
 }
 
@@ -39,16 +42,16 @@ function Experiment({ lab, evidence }: { lab: LabId; evidence: LabEvidence }) {
   return (
     <>
       <p>
-        <strong>{finding(evidence)}</strong>
+        <strong>{finding(lab, evidence)}</strong>
       </p>
       <div className="split">
         <div>
-          <Votes pair={pair} />
+          <Votes pair={pair} rule={labRule(lab)} />
           <p>
             <MathText>{orderSentence(compare(...pair), pair)}</MathText> My first prediction was{' '}
             <MathText>{sideSymbol(highlight.prediction, pair)}</MathText>, which{' '}
             {highlight.predictionCorrect ? 'matched' : 'missed'}.{' '}
-            {shortcut(...pair) !== compare(...pair) && 'Jo’s rule fails here.'}
+            {applyRule(labRule(lab), ...pair) !== compare(...pair) && `${PLAYER_OF[labRule(lab)]}’s rule fails here.`}
           </p>
           <p>
             Correct first predictions: {evidence.predictedCorrectly} of {evidence.firstTries.length}. {assistance(evidence)}
@@ -180,6 +183,16 @@ export function Report({ run, go }: ScreenProps) {
         </section>
       )}
 
+      {(['C', 'D'] as const).map(
+        (lab) =>
+          report.labs[lab].highlight && (
+            <section key={lab} aria-labelledby={`more-${lab}`} className="report-section">
+              <h2 id={`more-${lab}`}>Testing {PLAYER_OF[labRule(lab)]}’s rule</h2>
+              <Experiment lab={lab} evidence={report.labs[lab]} />
+            </section>
+          ),
+      )}
+
       <section aria-labelledby="next-title" className="report-section">
         <h2 id="next-title">A good next step</h2>
         <p>{nextStep(report)}</p>
@@ -192,6 +205,8 @@ export function Report({ run, go }: ScreenProps) {
             Try the mirror challenge
           </CommitButton>
         )}
+        {complete && <CommitButton onClick={() => go('rules')}>Break another rule</CommitButton>}
+        {complete && <CommitButton onClick={() => go('mystery')}>Meet the Mystery Player</CommitButton>}
         <CommitButton onClick={() => window.print()}>Print my evidence</CommitButton>
       </div>
     </div>
