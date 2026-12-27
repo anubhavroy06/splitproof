@@ -78,12 +78,15 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
         <h3>If you join a class</h3>
         <ul>
           <li>SplitProof sends your choice, how sure you are, and the reason you picked. It never asks for your name.</li>
-          <li>Your teacher sees totals for the class. They do not see which answer was yours.</li>
+          <li>
+            Your teacher sees totals for the class. They do not see which answer was yours, but in a small class
+            they might be able to guess.
+          </li>
           <li>This tab keeps a secret key, so a reload does not lose your place. Closing the tab removes it.</li>
           <li>Nobody can open a class after 24 hours. Your teacher can end it sooner, and that deletes the votes.</li>
           <li>
             Votes from a class that was never ended stay in the database, closed, until the next cleanup. Cleanup runs when someone
-            starts a new class.
+            starts or ends a class.
           </li>
           <li>Cloudflare keeps a recovery copy of the database. Deleted votes can stay in it for up to 7 more days.</li>
         </ul>

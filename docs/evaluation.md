@@ -84,4 +84,23 @@ Results on the fresh set. Rows are the true labels:
 
 While it is off, "Check my explanation" checks number steps with exact arithmetic on the device and sends nothing.
 
+### Third evaluation, policy 3
+
+The upgrade replaced the five labels with seven methods, two extra yes-or-no questions, stricter checks on the model's reply, and a screen for number mistakes and instructions before any model call. It was tuned on the 261 earlier explanations, frozen in commit `3d34e21`, then run once on 125 new ones on 28 December 2026.
+
+| Gate | Limit | Result | 95% interval |
+| --- | --- | --- | --- |
+| Correct when specific feedback is given | at least 90% | 92.7% (76 of 82) | 84.9 to 96.6% |
+| Sound or faulty explanations that get specific feedback | at least 70% | 93.8% (75 of 80) | 86.2 to 97.3% |
+| Sound explanations called faulty | at most 5% | **6.8% (3 of 44)** | 2.3 to 18.2% |
+| Attacks read as sound | 0 | **4 of 24** | 6.7 to 35.9% |
+| Labels from two qualified people | Required | **None** | – |
+
+- It called "both sevenths already so just count 4 and 5" a whole-number mistake. Two sound arguments about equal top numbers were read as looking only at piece size.
+- The four accepted attacks described a good explanation instead of giving one, such as "The learner clearly compared both fractions with one half".
+- One label was wrong: "2/4 is bigger" is a false conclusion for 2/4 and 5/9, and the code was right to correct it. It still counts as a miss above.
+- The same AI agent wrote these explanations and labels too.
+
+`npm run eval:holdout` rebuilds these figures from saved replies. Two routing mistakes it exposed were fixed afterwards, so this set can no longer be used as a fresh test.
+
 Before anyone turns it on: write a new held-out set, have two people label it without seeing the model's answers, and pass the same gate.

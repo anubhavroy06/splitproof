@@ -20,19 +20,21 @@ SplitProof is for grades 5 to 7. It lets learners find the broken rule themselve
 
 **Class board.** A teacher starts a vote with a code or QR code. The board splits each answer by reason, such as "18 chose 5/8. 11 selected a valid reason and 7 did not." It suggests one question to discuss, and the class votes again. The sample class shows this with invented data.
 
+**Prove it and practice.** Learners can prove an answer one step at a time, and the app checks each step exactly. After the lesson, fresh pairs target the rule they picked. In Mystery Player, a hint names two suspects to separate before it offers a pair.
+
 There is also a 20-minute lesson plan, a one-page guide to the three rules, and two matched follow-up sheets.
 
 ## How I built it
 
 SplitProof is a React and TypeScript app on Cloudflare Pages. Exact integer arithmetic decides every comparison. The lesson is complete after the first load, so it keeps working if the network drops. Only the class board uses a server: Pages Functions and a D1 database.
 
-A separate checker tests all four rules on 4,356 pairs of proper fractions. Browser tests run the lesson in Chromium, Firefox and WebKit, by keyboard, at phone sizes and offline. A simulated class of 30 voted twice with no errors.
+A separate checker tests all four rules on 4,356 pairs of proper fractions. Browser tests run the lesson in Chromium, Firefox and WebKit, by keyboard, at phone sizes and offline. Simulated classes of up to 60 voted twice with no errors on a local copy.
 
 ## Use of AI
 
 An AI coding agent wrote the code, tests, lesson text and documentation from my project brief, and ran the checks.
 
-I also wanted AI feedback on learners' own explanations. The AI could only pick one of five labels. It could never write to the learner or change a score. It had to pass a test on held-back examples before release, and it failed twice. In the last test it called 3 of 30 sound explanations faulty, when the limit was 5%. Telling a child that good reasoning is wrong would work against the whole idea, so **the AI feedback is switched off**. Learners get an exact check of their number steps instead, on their own device.
+I also wanted AI feedback on learners' own explanations. The AI could only pick one of five labels. It could never write to the learner or change a score. It had to pass a test on held-back examples before release, and it failed three times. In the last test, on 125 new examples, it called 3 of 44 sound explanations faulty, when the limit was 5%. It also accepted 4 of 24 attempts to trick it. Telling a child that good reasoning is wrong would work against the whole idea, so **the AI feedback is switched off**. Learners get an exact check of their number steps instead, on their own device. The AI agent wrote those test examples and their labels, and nobody has reviewed them.
 
 ## Challenges
 

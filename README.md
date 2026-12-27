@@ -15,6 +15,7 @@ In SplitProof, learners in grades 5 to 7 find where it breaks. They change one n
 | [Learn](https://splitproof.pages.dev/#demo) | Break three faulty rules, explain in your own words, and get an evidence card |
 | [Mystery Player](https://splitproof.pages.dev/#mystery) | Design pairs that reveal which of four rules a hidden player uses |
 | [Class](https://splitproof.pages.dev/#class) | Run a vote and see the reasons behind each answer. The [sample class](https://splitproof.pages.dev/#sample) needs no students. |
+| [Fresh pairs](https://splitproof.pages.dev/#practice) | Practice new pairs after the lesson, and prove an answer step by step |
 | [Challenge](https://splitproof.pages.dev/#challenge) | Build a pair that breaks a rule and send it to a friend |
 
 For teachers: a [20-minute lesson plan](https://splitproof.pages.dev/teacher), a [guide to the three rules](https://splitproof.pages.dev/rule-guide) and [matched follow-up sheets](https://splitproof.pages.dev/follow-up).
@@ -72,7 +73,7 @@ These sources informed the design. They did not test SplitProof.
 
 ## AI disclosure
 
-An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The app also contains optional AI feedback on written reasons. It failed its accuracy gate, so it is switched off and the running app uses no AI. See [the results](docs/evaluation.md#ai-labels-tested-failed-switched-off).
+An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The app also contains optional AI feedback on written reasons. It failed its accuracy gate three times, so it is switched off and the running app uses no AI. See [the results](docs/evaluation.md#third-evaluation-policy-3) and the [upgrade record](docs/ai-upgrade-plan.md).
 
 ## License
 

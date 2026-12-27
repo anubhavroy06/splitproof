@@ -22,6 +22,12 @@
 4. Two more rules open from the card and the guide. Sam counts missing pieces and Ravi picks the smaller bottom number.
 5. Build a [challenge](https://splitproof.pages.dev/#challenge), or open [one ready to answer](https://splitproof.pages.dev/#challenge=gap.1-2.5-8).
 
+## New in this version
+
+- After the third question, select **Prove it step by step** and make equal-sized pieces for 5/8 and 4/7.
+- On the evidence card, select **Practice fresh pairs**.
+- In [Mystery Player](https://splitproof.pages.dev/#mystery), ask for a hint. It names two suspects first, then a pair that separates them.
+
 ## For teachers
 
 - Follow the [20-minute lesson plan](https://splitproof.pages.dev/teacher). It needs [Class](https://splitproof.pages.dev/#class) and one device per learner or pair.

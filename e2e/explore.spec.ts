@@ -126,12 +126,16 @@ test('mystery player: the guided solution works for every rule and keeps the rul
   expect(new Set(seen).size).toBe(1)
 })
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+for (const width of [320, 375, 390, 768, 1024, 1280, 1440]) {
   test(`new screens fit at ${width} pixels @layout`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await chooseRule(page, 0)
     await page.goto('/#mystery')
     await ask(page, [5, 8], [4, 7])
+    await button(page, 'Hint: what to test next').click()
+    await expect(page.locator('.test-hint')).not.toContainText('One pair that separates')
+    await button(page, 'Show me a pair').click()
+    await expect(page.locator('.test-hint')).toContainText('One pair that separates')
     await button(page, 'Show a guided solution').click()
     await expectNoOverflow(page)
     const small = await page.locator('main button:visible, main select:visible, main label:visible, header a:visible').evaluateAll((items) =>
@@ -139,6 +143,13 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     )
     expect(small).toEqual([])
     await shot(page, `mystery-${width}`)
+    await page.goto('/#practice')
+    await page.getByRole('radio', { name: 'Equal' }).check()
+    await button(page, 'Lock my choice').click()
+    await button(page, 'Prove it step by step').click()
+    await page.getByRole('radio', { name: 'Make equal-sized pieces' }).check()
+    await expectNoOverflow(page)
+    await shot(page, `practice-${width}`)
     await page.goto('/#guide')
     await button(page, 'Open all three rule labs').click()
     await expectNoOverflow(page)
