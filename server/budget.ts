@@ -4,7 +4,7 @@ import { NEURONS_PER_MILLION, type Step } from './judge'
 const DAY = 24 * 60 * 60_000
 
 /** Most compute this site may use in one UTC day, in thousandths of a neuron. The free plan shares 10,000 neurons across the account. */
-export const DAILY_BUDGET = 4_000_000
+export const DAILY_BUDGET = 8_000_000
 /** The model's own wording around a request. It is far above what was measured. */
 const OVERHEAD_TOKENS = 400
 

@@ -9,9 +9,9 @@ export const SAMPLE_ROUNDS: readonly [RoundResult, RoundResult] = [
     tallies: [
       { pick: 'left', reason: 'units', count: 11, sure: 8 },
       { pick: 'left', reason: 'digits', count: 5, sure: 4 },
-      { pick: 'left', reason: 'unsure', count: 2, sure: 0 },
+      { pick: 'left', reason: 'unsure', count: 2, sure: null },
       { pick: 'equal', reason: 'gap', count: 4, sure: 3 },
-      { pick: 'right', reason: 'unsure', count: 2, sure: 0 },
+      { pick: 'right', reason: 'unsure', count: 2, sure: null },
     ],
   },
   {
@@ -19,9 +19,9 @@ export const SAMPLE_ROUNDS: readonly [RoundResult, RoundResult] = [
     tallies: [
       { pick: 'left', reason: 'units', count: 15, sure: 13 },
       { pick: 'left', reason: 'digits', count: 3, sure: 2 },
-      { pick: 'left', reason: 'unsure', count: 2, sure: 0 },
+      { pick: 'left', reason: 'unsure', count: 2, sure: null },
       { pick: 'equal', reason: 'gap', count: 3, sure: 1 },
-      { pick: 'right', reason: 'unsure', count: 1, sure: 0 },
+      { pick: 'right', reason: 'unsure', count: 1, sure: null },
     ],
   },
 ]

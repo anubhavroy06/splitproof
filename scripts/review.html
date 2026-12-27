@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>SplitProof label check</title>
+<style>
+  body { font: 1.0625rem/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 44rem; padding: 1.25rem; color: #1c1b2b; background: #faf6ec; }
+  h1 { font-size: 1.5rem; } button, .choice { font: inherit; min-height: 2.75rem; border: 2px solid #1c1b2b; border-radius: 6px; background: #fffefa; color: inherit; padding: .5rem .8rem; cursor: pointer; }
+  .choice { display: block; width: 100%; text-align: left; margin: .4rem 0; } .choice small { display: block; } .choice[aria-pressed=true] { background: #1c1b2b; color: #fffefa; }
+  button:focus-visible { outline: 3px solid #bf3414; outline-offset: 2px; } blockquote { font-size: 1.25rem; margin: 1rem 0; padding: 1rem; border: 2px solid #1c1b2b; background: #fffefa; overflow-wrap: anywhere; }
+  nav { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; } .main { background: #bf3414; color: #fff; border-color: #bf3414; } progress { width: 100%; }
+</style>
+<body>
+<h1>SplitProof label check</h1>
+<div id="intro">
+  <p>Thank you for checking these. Every explanation is invented. None came from a real child.</p>
+  <ol>
+    <li>Read the two fractions and the explanation.</li>
+    <li>Choose what the writer’s reasoning does. Judge the method, not the spelling and not whether the final answer is right.</li>
+    <li>Work alone. Please do not compare answers with the other person until you have both finished.</li>
+    <li>At the end, save the file and send it back.</li>
+  </ol>
+  <p>Your answers stay in this browser, so you can close the page and come back. Keys 1 to 9 and 0 also choose.</p>
+  <nav><button class="main" id="start">Start</button></nav>
+</div>
+<div id="work" hidden>
+  <p><label for="bar" id="count"></label><progress id="bar"></progress></p>
+  <p id="pair"></p>
+  <blockquote id="text"></blockquote>
+  <div id="choices" role="group" aria-label="Your answer"></div>
+  <nav><button id="back">Back</button><button id="next">Next</button><button id="save">Save my file</button></nav>
+  <p id="note" role="status"></p>
+</div>
+<script>
+  const { rows, messages, choices } = "DATA"
+  const key = 'splitproof-label-check-v4'
+  const items = [...rows.map((r) => ({ ...r, ask: choices })), ...messages.map((m) => ({ ...m, ask: [['yes', 'Correct and helpful for ages 10 to 13', ''], ['no', 'Wrong, confusing or unkind', '']] }))]
+  let answers = {}
+  try { answers = JSON.parse(localStorage.getItem(key)) ?? {} } catch {}
+  let at = Math.max(0, items.findIndex(({ id }) => !answers[id]))
+  const $ = (id) => document.getElementById(id)
+  const done = () => items.filter(({ id }) => answers[id]).length
+  function show() {
+    const item = items[at]
+    $('count').textContent = `${at + 1} of ${items.length}. ${done()} answered.`
+    $('bar').max = items.length; $('bar').value = done()
+    $('pair').textContent = item.a ? `Which is greater, ${item.a} or ${item.b}? The writer says:` : 'SplitProof may show this message to a learner:'
+    $('text').textContent = item.text
+    $('choices').replaceChildren(...item.ask.map(([value, name, help], index) => {
+      const button = document.createElement('button')
+      button.className = 'choice'; button.setAttribute('aria-pressed', String(answers[item.id] === value))
+      button.textContent = `${(index + 1) % 10}. ${name}`
+      if (help) { const small = document.createElement('small'); small.textContent = help; button.append(small) }
+      button.onclick = () => choose(value)
+      return button
+    }))
+    $('note').textContent = done() === items.length ? 'All done. Save your file and send it back.' : ''
+  }
+  function choose(value) {
+    answers[items[at].id] = value
+    try { localStorage.setItem(key, JSON.stringify(answers)) } catch {}
+    if (at < items.length - 1) at++
+    show()
+  }
+  $('start').onclick = () => { $('intro').hidden = true; $('work').hidden = false; show() }
+  $('back').onclick = () => { at = Math.max(0, at - 1); show() }
+  $('next').onclick = () => { at = Math.min(items.length - 1, at + 1); show() }
+  $('save').onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([['id,answer', ...items.map(({ id }) => `${id},${answers[id] ?? ''}`)].join('\n')], { type: 'text/csv' }))
+    link.download = 'label-check.csv'; link.click()
+    $('note').textContent = done() < items.length ? `Saved. ${items.length - done()} are still unanswered.` : 'Saved. Please send label-check.csv back.'
+  }
+  addEventListener('keydown', (event) => {
+    if ($('work').hidden || event.ctrlKey || event.metaKey || event.altKey || !/^\d$/.test(event.key)) return
+    const option = items[at].ask[(Number(event.key) + 9) % 10]
+    if (option) choose(option[0])
+  })
+</script>
+</body>
+</html>

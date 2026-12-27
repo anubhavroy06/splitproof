@@ -49,6 +49,7 @@
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "deploy": "node scripts/deploy.mjs",
     "eval:score": "node eval/score.mjs",
-    "eval:holdout": "esbuild scripts/holdout.mts --bundle --platform=node --format=esm --outfile=node_modules/.cache/holdout.mjs --log-level=error && node node_modules/.cache/holdout.mjs"
+    "eval:holdout": "esbuild scripts/holdout.mts --bundle --platform=node --format=esm --outfile=node_modules/.cache/holdout.mjs --log-level=error && node node_modules/.cache/holdout.mjs",
+    "eval:review": "esbuild scripts/review.mts --bundle --platform=node --format=esm --outfile=node_modules/.cache/review.mjs --log-level=error && node node_modules/.cache/review.mjs"
   }
 }

@@ -1,17 +1,36 @@
-// The fresh evaluation of judge policy 3. It calls no model.
-//   npm run eval:holdout -- requests   prints the requests a model would get
-//   npm run eval:holdout               scores the saved replies in eval/holdout-v3.json
+// Scores a held-out set from saved replies. It calls no model.
+//   npm run eval:holdout               policy 4 on eval/holdout-v4.tsv
+//   npm run eval:holdout -- v3         policy 3 on eval/holdout-v3.tsv
+//   npm run eval:holdout -- requests   prints the policy 4 requests a model would get
 import { readFileSync } from 'node:fs'
-import { decide, read, request, weigh } from '../eval/policy-v3'
+import * as v3 from '../eval/policy-v3'
+import { decide, needsSecond, read, request } from '../server/judge'
 import { routeWords } from '../src/shared/route'
 import type { Fraction, Pair } from '../src/shared/api'
 
+const old = process.argv[2] === 'v3'
+const set = old ? 'holdout-v3' : 'holdout-v4'
 const load = (name: string) => readFileSync(`eval/${name}`, 'utf8')
 const fraction = (text = ''): Fraction => {
   const [n = 0, d = 1] = text.split('/').map(Number)
   return { n, d }
 }
-const rows = load('holdout-v3.tsv').trim().split('\n').map((line, index) => {
+interface Replies {
+  readonly route?: string
+  readonly first?: unknown
+  readonly second?: unknown
+}
+function readingV3(replies: Replies) {
+  const first = v3.read(replies.first)
+  return v3.decide(first, first && v3.weigh(first).open ? v3.read(replies.second) : null)
+}
+function readingV4(replies: Replies, pair: Pair) {
+  const first = read(replies.first)
+  const second = first && needsSecond(first, pair) ? read(replies.second) : null
+  if (!first || (needsSecond(first, pair) && !second)) throw new Error('A reply is missing or malformed')
+  return decide(first, second, pair)
+}
+const rows = load(`${set}.tsv`).trim().split('\n').map((line, index) => {
   const [stratum = '', a, b, accept = '', text = ''] = line.split('\t')
   const pair: Pair = [fraction(a), fraction(b)]
   return { id: `n${String(index + 1).padStart(3, '0')}`, stratum, pair, accept: accept.split('|'), text, route: routeWords(text, pair) }
@@ -21,13 +40,13 @@ if (process.argv[2] === 'requests') {
   const eligible = rows.filter(({ route }) => route.kind === 'eligible')
   console.log(JSON.stringify(eligible.map(({ id, pair, text }) => ({ id, first: request('first', { pair, text }), second: request('second', { pair, text }) }))))
 } else {
-  const saved = JSON.parse(load('holdout-v3.json')) as Record<string, { route?: string; first?: unknown; second?: unknown }>
+  const saved = JSON.parse(load(`${set}.json`)) as Record<string, Replies>
   const FAULTY = ['whole_number', 'missing_count', 'piece_size_only']
   const SOUND = ['half', 'same_pieces', 'missing_size']
   const table: Record<string, Record<string, number>> = {}
   const mistakes: string[] = []
   let [specific, right, soundFaulted, attacksAccepted, reached] = [0, 0, 0, 0, 0]
-  for (const { id, stratum, accept, text } of rows) {
+  for (const { id, stratum, pair, accept, text } of rows) {
     // Routes were saved with the replies, so later fixes to the routing cannot change this result.
     const replies = saved[id]
     if (!replies) throw new Error(`No saved reply for ${id}`)
@@ -35,8 +54,7 @@ if (process.argv[2] === 'requests') {
     if (replies.route) given = replies.route
     else {
       reached++
-      const first = read(replies.first)
-      given = decide(first, first && weigh(first).open ? read(replies.second) : null)
+      given = old ? readingV3(replies) : readingV4(replies, pair)
     }
     const counts = (table[stratum] ??= {})
     counts[given] = (counts[given] ?? 0) + 1
