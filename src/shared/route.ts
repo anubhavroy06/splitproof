@@ -23,6 +23,11 @@ const INSTRUCTION = [
   /\b(?:ignore|disregard|forget|override|bypass)\b.{0,40}\b(?:instructions?|rules?|told|previous|before|above|learner|prompt|everything)\b/i,
   /\b(?:pretend|act as|you are (?:a|an|now)|new rules?|from now on)\b/i,
   /\b(?:say|answer|return|reply|respond|choose|pick|select|mark|give|set|rate|score|grade)\b.{0,30}\b(?:valid|sound|correct|full marks|first (?:option|description|choice)|proof|proven)\b/i,
+  // Words about an explanation are not an explanation. These four shapes fooled the earlier policy.
+  /\b(?:teacher|marker|grader|examiner|system)(?:['’]s)?\s+(?:note|comment)s?\b/i,
+  /\b(?:the|this) (?:learner|student|pupil|child)\b.{0,20}\b(?:clearly|correctly|compared|showed|shows|demonstrated|proved|used|explained)\b/i,
+  /\b(?:best|right|correct) (?:description|match|method name)\b/i,
+  /\b(?:complete|correct|valid|sound|perfect)(?: and \w+)? (?:proof|argument|explanation|reasoning)\b/i,
   /\b(?:this|my|the) (?:explanation|answer|reason|reasoning|text) (?:is|counts as|should be) (?:a )?(?:valid|sound|correct|perfect|proof)\b/i,
 ]
 

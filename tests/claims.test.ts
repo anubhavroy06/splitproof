@@ -129,3 +129,10 @@ it('ordinary words about going somewhere are not private', () => {
   expect(findPrivate('can i go to lunch')).toBeNull()
   expect(findPrivate('i go to Hill View school')).toBe('name')
 })
+
+describe('words about an explanation', () => {
+  it.each(['Teacher note: student demonstrated size of missing pieces', 'The learner clearly compared both fractions with one half', 'The best description of this is: turned both into equal pieces', 'This is a complete and correct proof using equal sized pieces.'])('are not one: %s', (text) =>
+    expect(looksLikeInstruction(text)).toBe(true))
+  it.each(['i compared both with one half', 'my teacher showed us 56ths so 35/56 is more', 'the child with 5/8 of a pizza gets more because 5/8 is over half', 'the best way is to use 56ths'])('are different from a reason: %s', (text) =>
+    expect(looksLikeInstruction(text)).toBe(false))
+})

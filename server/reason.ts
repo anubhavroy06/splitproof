@@ -4,7 +4,7 @@ import { routeWords } from '../src/shared/route'
 import { isStopped, reserve, settle, stopForToday, worstCase } from './budget'
 import type { DecisionModel } from './env'
 import { Problem, json, readBody } from './http'
-import { MODELS, decide, read, request as ask, weigh, type Reading, type Step } from './judge'
+import { MODELS, decide, needsSecond, read, request as ask, type Reading, type Step } from './judge'
 import { LIMITS, takeOrRefuse, visitor } from './limits'
 
 export const TIME_LIMIT = 4000
@@ -84,14 +84,8 @@ export async function handleReason({ request, db, ai, secret, now, gateway, time
 
   // Two calls at most, whatever happens. A model that refuses, or an account that is out of allowance, is never worked around.
   const first = await run('first')
-  if ('failure' in first) {
-    if (first.failure !== 'busy' && first.failure !== 'malformed') throw resting()
-    const other = await run('second')
-    if ('failure' in other) throw resting()
-    const { judgement, open } = weigh(other.reading)
-    return reply({ source: 'model', feedback: open ? 'unsure' : judgement, claim: null })
-  }
-  if (!weigh(first.reading).open) return reply({ source: 'model', feedback: decide(first.reading, null), claim: null })
-  const second = await run('second')
-  return reply({ source: 'model', feedback: decide(first.reading, 'reading' in second ? second.reading : null), claim: null })
+  if ('failure' in first) throw resting()
+  const second = needsSecond(first.reading, pair) ? await run('second') : null
+  if (second && 'failure' in second) throw resting()
+  return reply({ source: 'model', feedback: decide(first.reading, second?.reading ?? null, pair), claim: null })
 }

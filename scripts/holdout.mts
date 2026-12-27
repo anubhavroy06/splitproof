@@ -2,7 +2,7 @@
 //   npm run eval:holdout -- requests   prints the requests a model would get
 //   npm run eval:holdout               scores the saved replies in eval/holdout-v3.json
 import { readFileSync } from 'node:fs'
-import { decide, read, request, weigh } from '../server/judge'
+import { decide, read, request, weigh } from '../eval/policy-v3'
 import { routeWords } from '../src/shared/route'
 import type { Fraction, Pair } from '../src/shared/api'
 
