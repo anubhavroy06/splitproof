@@ -311,15 +311,28 @@ for (const [name, width, height] of [
   })
 }
 
-test('text enlarged to 200 percent still fits', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
-  await expectNoOverflow(page)
-  await enterLab(page)
-  await runTrial(page, 7, 'right', 'You split them')
-  await expectNoOverflow(page)
-})
+for (const [width, size, fonts] of [
+  [390, '200%', 'site'],
+  [390, '200%', 'fallback'],
+  [320, '100%', 'fallback'],
+  [768, '200%', 'fallback'],
+] as const) {
+  test(`the lab fits at ${width} pixels with ${size} text and ${fonts} fonts`, async ({ page }) => {
+    if (fonts === 'fallback') await page.route('**/*.woff2', (route) => new Promise<void>(() => void route))
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.evaluate((value) => (document.documentElement.style.fontSize = value), size)
+    if (fonts === 'site') await page.evaluate(() => document.fonts.ready)
+    await expectNoOverflow(page)
+    await enterLab(page)
+    await runTrial(page, 7, 'right', 'You split them')
+    await expectNoOverflow(page)
+    await explainWell(page)
+    await expectNoOverflow(page)
+    await finishTransfer(page)
+    await expectNoOverflow(page)
+  })
+}
 
 test('the learner explains first, and the card shows the exact reasons', async ({ page }) => {
   await enterLab(page)

@@ -187,7 +187,7 @@ h1:focus, h2:focus, main:focus, div:focus, fieldset:focus { outline: none; }
 .marker-left { fill: var(--action); }
 .marker-right { fill: var(--blue); }
 .marker-joint { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
-.toggle { display: inline-flex; justify-self: start; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.toggle { display: inline-flex; justify-self: start; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; flex-wrap: wrap; max-width: 100%; }
 .toggle button { min-height: 44px; padding: 0.3rem 0.9rem; border: 0; background: transparent; }
 .toggle button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 700; }
 .toggle button:focus-visible { outline-offset: -5px; outline-color: #7f9bd1; }
