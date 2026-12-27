@@ -283,7 +283,7 @@ test('the full activity works after the network drops', async ({ page, context }
 })
 
 for (const [name, width, height] of [
-  ['tablet', 768, 1024], ['narrow', 320, 640], ['landscape', 844, 390], ['zoom-200', 720, 450],
+  ['tablet', 768, 1024], ['tablet-landscape', 1024, 768], ['narrow', 320, 640], ['landscape', 844, 390], ['zoom-200', 720, 450],
 ] as const) {
   test(`layout holds at ${name} @layout`, async ({ page }) => {
     await page.setViewportSize({ width, height })
@@ -350,4 +350,42 @@ test('the learner explains first, and the card shows the exact reasons', async (
   await expect(rows.nth(2)).toContainText('check which side it supports')
   await expect(page.locator('main img')).toHaveCount(0)
   await expectAccessible(page)
+})
+
+test('the evidence card prints on one page in grayscale', async ({ page }) => {
+  await enterLab(page)
+  await runTrial(page, 7, 'right', 'You split them')
+  await explainWell(page)
+  await answerItem(page, 1, 'right', VALID[0])
+  await answerItem(page, 2, 'left', VALID[1], async (current) => {
+    await current.getByRole('textbox').fill('Both are over one half. '.repeat(11))
+    await button(current, 'Save my words').click()
+  })
+  await answerItem(page, 3, 'equal', VALID[2])
+  await button(page, 'See my evidence').click()
+  await expect(heading(page, 'My evidence')).toBeVisible()
+  for (const format of ['A4', 'Letter']) {
+    const pdf = await page.pdf({ format, preferCSSPageSize: false })
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g), format).toHaveLength(1)
+  }
+  await page.emulateMedia({ media: 'print' })
+  await page.evaluate(() => (document.documentElement.style.filter = 'grayscale(1)'))
+  if (shots) await page.screenshot({ path: `${shots}/card-gray.png`, fullPage: true })
+  for (const name of ['3/7', '2/4']) await expect(page.locator('.number-line text', { hasText: name }).first()).toBeVisible()
+})
+
+test('choices and focus stay visible with forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/')
+  await radio(page, 'three fifths').check()
+  const faces = page.locator('.radio-cards .radio-face')
+  const outline = (index: number) => faces.nth(index).evaluate((face) => getComputedStyle(face).outlineStyle)
+  expect(await outline(0)).toBe('solid')
+  expect(await outline(2)).toBe('none')
+  await enterLab(page)
+  await runTrial(page, 7, 'right', 'You split them')
+  await expectAccessible(page)
+  const fills = await page.locator('.result .part').evaluateAll((parts) => new Set(parts.map((part) => getComputedStyle(part).fill)).size)
+  expect(fills).toBeGreaterThan(1)
+  if (shots) await page.screenshot({ path: `${shots}/forced.png`, fullPage: true })
 })

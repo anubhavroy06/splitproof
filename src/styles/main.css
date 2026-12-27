@@ -276,6 +276,7 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   @keyframes settle { from { transform: translateY(8px); } }
 }
 @media (forced-colors: active) {
+  .places a[aria-current], .toggle button[aria-pressed='true'] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .radio-option input:checked + .radio-face, .stepper-values input:checked + span { outline: 3px solid Highlight; }
 }
 @media print {
@@ -287,6 +288,15 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   .rounds-two { grid-template-columns: 1fr 1fr; }
   .round, .picks > li { break-inside: avoid; }
   .bar rect, .swatch, .part, .vote, .player-mark * { print-color-adjust: exact; }
+  @page { margin: 12mm; }
+  /* Fits a normal evidence card on one sheet. */
+  :root:has(.report-section) { font-size: 10.5px; }
+  :root:has(.report-section) body { font-size: 9pt; }
+  .report-section { gap: 0.3rem; padding-top: 0.5rem; }
+  .report-section .counts dd { font-size: 1.8rem; }
+  :root:has(.report-section) h1 { font-size: 2rem; }
+  .report-section .number-line { max-width: 24rem; }
+  .report-section p, .report-section li, .report-section figcaption, .report-section blockquote { line-height: 1.4; }
 }
 
 .check-reasoning { display: grid; gap: 0.6rem; justify-items: start; margin-block: 0.75rem; padding: 0.9rem; border: 1px solid var(--ink); }

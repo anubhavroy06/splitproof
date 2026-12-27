@@ -4,54 +4,66 @@
 
 ## Inspiration
 
-Ask which is greater, 3/5 or 2/4. A student can answer 3/5 because it covers more of the whole. Another can answer 3/5 because 3 and 5 are the bigger numbers. Both get the point. Only one has a rule that will still work tomorrow.
+Two learners choose 3/5 over 2/4. Only one has a rule that holds up.
 
-Research on fraction comparison describes this kind of whole-number reasoning. I wanted learners to find the problem with the rule themselves.
+The first sees that 3/5 is more than one half. The second sees that 3 and 5 are the bigger numbers. Both get the point. Next week the second learner says 3/7 is more than 2/4, and nobody knows why.
+
+SplitProof is for grades 5 to 7. It lets learners find the broken rule themselves, and lets a teacher see it while the lesson is still going.
 
 ## What it does
 
-The learner meets two invented players, Mira and Jo, who agree on the first puzzle. Then the learner designs a test. By changing one number and predicting each result, they look for the smallest change that makes the two rules choose opposite sides.
+**Break the rule.** Two invented players, Mira and Jo, agree on the first puzzle. The learner changes one number, predicts the result, and looks for the smallest change that makes the players choose opposite sides. At 3/6 the amounts tie. At 3/7 Jo's rule fails, and two equal-length strips show why. Two more rules follow: counting missing pieces, and picking the smaller bottom number.
 
-At 3/6, the amounts tie, but Jo's rule still picks a side. At 3/7, the rules choose opposite sides. Two equal-length strips and a number line show why.
+**Mystery Player.** A hidden player uses one of four rules. The learner designs pairs, reads the answers, and crosses off suspects. A pair that rules nothing out gets a nudge: "Try a pair where they disagree." It turns fraction practice into designing an experiment.
 
-The learner then picks an explanation and compares three new pairs with no hints. The evidence card reports right answers and sound reasons as separate counts. It also records hints, retries and guided solutions. A mirror challenge changes the top number, so remembering "7" does not help.
+**Explain it.** Learners compare three new pairs with no hints. On the second one they explain in their own words before any listed reason appears. The evidence card keeps correct answers apart from valid reasons and shows the exact reason chosen.
+
+**Class board.** A teacher starts a vote with a code or QR code. The board splits each answer by reason, such as "18 chose 5/8. 11 selected a valid reason and 7 did not." It suggests one question to discuss, and the class votes again. The sample class shows this with invented data.
+
+There is also a 20-minute lesson plan, a one-page guide to the three rules, and two matched follow-up sheets.
 
 ## How I built it
 
-SplitProof is a static React and TypeScript app on Cloudflare. Integer arithmetic decides every comparison. The report is built from committed first attempts, so retries and repeated clicks cannot raise a score.
+SplitProof is a React and TypeScript app on Cloudflare Pages. Exact integer arithmetic decides every comparison. The lesson is complete after the first load, so it keeps working if the network drops. Only the class board uses a server: Pages Functions and a D1 database.
 
-A separate checker compares all 4,356 pairs of proper fractions with denominators up to 12. Browser tests complete the activity in Chromium, Firefox and WebKit, by keyboard, at phone sizes, and with the network turned off after loading.
+A separate checker tests all four rules on 4,356 pairs of proper fractions. Browser tests run the lesson in Chromium, Firefox and WebKit, by keyboard, at phone sizes and offline. A simulated class of 30 voted twice with no errors.
 
 ## Use of AI
 
-An AI coding agent wrote the code, tests, lesson text and documentation from my project brief, and ran the checks. The app itself does not use AI.
+An AI coding agent wrote the code, tests, lesson text and documentation from my project brief, and ran the checks.
+
+I also wanted AI feedback on learners' own explanations. The AI could only pick one of five labels. It could never write to the learner or change a score. It had to pass a test on held-back examples before release, and it failed twice. In the last test it called 3 of 30 sound explanations faulty, when the limit was 5%. Telling a child that good reasoning is wrong would work against the whole idea, so **the AI feedback is switched off**. Learners get an exact check of their number steps instead, on their own device.
 
 ## Challenges
 
-- **Hiding the answer.** The page cannot reveal a result before the learner commits. That includes text for screen readers.
-- **Ties.** A tie already defeats Jo's rule, but it is not an opposite choice. The feedback had to credit the first and still invite the second.
+- **Giveaway wording.** Early on, learners could spot the valid reason from its style alone. Every listed reason now states true facts in a similar style, so only the reasoning differs.
+- **Hiding the answer.** Nothing may reveal a result before the learner commits, including text for screen readers and the server's replies.
 - **Fair evidence.** Finding the right test and predicting its result are different skills, so the card reports them separately.
 
 ## Accessibility and privacy
 
-The activity works by keyboard and touch, and on narrow screens. Each drawing has a text equivalent. There are no accounts, cookies or analytics. Answers disappear when the page reloads.
+The app works by keyboard and touch and on narrow screens, and each drawing has a text equivalent. There are no accounts, names, cookies or analytics. Lesson answers stay on the device. Class votes carry no names, results stay hidden until five learners have voted, and every class closes within 24 hours.
 
 ## What I don't know yet
 
-No learners have tested SplitProof, so I can't claim that it improves learning. Choosing a listed reason does not prove understanding, and one example does not diagnose a student.
+**No learner has tested SplitProof**, so I can't claim that it improves learning. Choosing a listed reason does not prove understanding. Nobody has tried it with a screen reader or on a physical phone.
 
 ## What's next
 
-First, usability checks with consenting adults. Then, with the right permissions, a small randomized comparison with worked examples. The main measure would be a correct comparison with a valid written reason on a new item, including one a week later.
+First, usability checks with five to eight consenting adults. Then, with the right permissions, a small randomized comparison with worked examples given equal time. The main measure is a correct comparison with a sound written reason on a new item after seven days, scored by two people who don't know the group.
 
 ## Links
 
 - Live demo: https://splitproof.pages.dev/#demo
+- Mystery Player: https://splitproof.pages.dev/#mystery
+- Sample class: https://splitproof.pages.dev/#sample
 - Source: https://github.com/anubhavroy06/splitproof
 
 ## Sources
 
 - [IES practice guide: Developing Effective Fractions Instruction for Kindergarten Through 8th Grade](https://ies.ed.gov/ncee/wwc/PracticeGuide/15)
-- [From Whole Number Bias to Gap Thinking](https://doi.org/10.1007/s10763-026-10734-3) (Fan and colleagues, 2026) studies the strategies that university students use to compare fractions.
+- [Reinhold and colleagues, 2020](https://doi.org/10.3389/feduc.2020.00029) found typical, reverse and no bias among 234 low-achieving sixth graders in Germany.
+- [Durkin and Rittle-Johnson, 2012](https://doi.org/10.1016/j.learninstruc.2011.11.001) found that comparing incorrect with correct decimal examples helped 74 fourth and fifth graders learn more.
+- [Tsovaltzi and colleagues, 2012](https://www.cs.cmu.edu/~bmclaren/pubs/TsovaltziEtAl-ErrExEffectsOnLearningFractions-IJTEL2012.pdf) found that results for faulty fraction examples varied by grade, with no effect for seventh graders.
 
-These sources informed the design. They did not evaluate this app.
+These sources informed the design. None of them tested SplitProof.

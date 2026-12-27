@@ -2,6 +2,14 @@
 
 No learners have been studied yet. Automated tests show that the software works, not that it teaches.
 
+## What earlier research suggests
+
+- [Reinhold and colleagues, 2020](https://doi.org/10.3389/feduc.2020.00029) studied 234 low-achieving sixth graders in Germany. They found three patterns: typical bias, reverse bias and no bias. This supports teaching more than one faulty rule.
+- [Durkin and Rittle-Johnson, 2012](https://doi.org/10.1016/j.learninstruc.2011.11.001) worked with 74 fourth and fifth graders. Those who compared incorrect with correct decimal examples learned more than those who saw only correct ones.
+- [Tsovaltzi and colleagues, 2012](https://www.cs.cmu.edu/~bmclaren/pubs/TsovaltziEtAl-ErrExEffectsOnLearningFractions-IJTEL2012.pdf) tested faulty fraction examples on the web. Results varied by grade, and seventh graders showed no effect.
+
+None of these studies tested SplitProof.
+
 ## Question
 
 After building a counterexample, can learners compare a new pair of fractions and give a valid reason without help?
@@ -15,9 +23,11 @@ After building a counterexample, can learners compare a new pair of fractions an
 | Independent creation | A new pair of fractions, made by the learner, that breaks Jo's rule |
 | Delayed retention | An unfamiliar pair seven days later, with a written reason |
 
-**Primary outcome:** an unaided correct comparison with a valid written explanation on a new item.
+**Primary outcome:** a correct comparison with a written reason scored 2 out of 2 on a new item, seven days later and without help.
 
 Score each written explanation 0 for invalid, 1 for incomplete, or 2 for a sound argument about size. Two people should score without knowing the group, and the report should include their agreement.
+
+The [printable follow-up sheets](https://splitproof.pages.dev/follow-up) give two matched forms, an item where the learner invents a pair, answers and this rubric.
 
 ## Steps
 
@@ -25,7 +35,7 @@ Score each written explanation 0 for invalid, 1 for incomplete, or 2 for a sound
 2. **Permissions.** Before any minor takes part, get the required ethics or school review, guardian permission and student assent.
 3. **Pretest.** Use matched items on paper, outside the app, so the main activity stays short.
 4. **Comparison.** Randomly assign students, or whole classes where needed, to SplitProof or to worked examples. Give both groups the same time and the same fractions.
-5. **Posttest.** Use an alternate form right away and another after seven days. Rotate the forms between groups.
+5. **Posttest.** Use Form A or B right away and the other after seven days. Half of each group should get each order.
 
 ## Analysis
 
@@ -41,7 +51,7 @@ Score each written explanation 0 for invalid, 1 for incomplete, or 2 for a sound
 - Choosing a reason from a list can be a guess.
 - Three items are too few to describe what a student knows.
 - One lesson cannot show long-term change.
-- The app does not save responses. A study would need its own approved way to collect them.
+- The lesson does not save answers, and a class deletes its votes. A study would need its own approved way to collect them.
 
 ## AI labels: tested, failed, switched off
 

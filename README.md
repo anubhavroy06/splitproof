@@ -8,7 +8,16 @@
 
 A right answer can hide a rule that fails later. "Pick the fraction with the bigger numbers" works for 3/5 and 2/4, and then breaks.
 
-In SplitProof, learners in grades 5 to 7 find where it breaks. They change one number, predict the result, and look for the smallest change that makes two rules disagree. Then they explain why and compare three new pairs with no help. The evidence card keeps right answers and sound reasons separate.
+In SplitProof, learners in grades 5 to 7 find where it breaks. They change one number, predict the result, and look for the smallest change that makes two rules disagree. Then they explain why and compare three new pairs with no help. The evidence card keeps right answers and valid reasons separate.
+
+| Place | What happens |
+| --- | --- |
+| [Learn](https://splitproof.pages.dev/#demo) | Break three faulty rules, explain in your own words, and get an evidence card |
+| [Mystery Player](https://splitproof.pages.dev/#mystery) | Design pairs that reveal which of four rules a hidden player uses |
+| [Class](https://splitproof.pages.dev/#class) | Run a vote and see the reasons behind each answer. The [sample class](https://splitproof.pages.dev/#sample) needs no students. |
+| [Challenge](https://splitproof.pages.dev/#challenge) | Build a pair that breaks a rule and send it to a friend |
+
+For teachers: a [20-minute lesson plan](https://splitproof.pages.dev/teacher), a [guide to the three rules](https://splitproof.pages.dev/rule-guide) and [matched follow-up sheets](https://splitproof.pages.dev/follow-up).
 
 New here? Follow the [one-minute judge guide](docs/judge-guide.md).
 
@@ -49,13 +58,14 @@ The activity works by keyboard and touch, and at 320-pixel width. Each drawing h
 ## Limits
 
 - No learners have been studied. The [evaluation proposal](docs/evaluation.md) explains what to test next.
-- Picking a reason from a list is weaker evidence than writing one.
+- Picking a reason from a list is weaker evidence than writing one. Nobody scores the words a learner writes.
 - The answers are in this public source, so this is practice and not a secure test.
 - After the first load, the activity works offline. A first visit needs a connection.
 
 ## Sources
 
 - The [IES practice guide on fractions](https://ies.ed.gov/ncee/wwc/PracticeGuide/15) recommends number lines and work on comparing fractions.
+- The [evaluation proposal](docs/evaluation.md#what-earlier-research-suggests) summarizes three studies on fraction bias and learning from incorrect examples.
 - [From Whole Number Bias to Gap Thinking](https://doi.org/10.1007/s10763-026-10734-3) (Fan and colleagues, 2026) studies the strategies that university students use to compare fractions.
 
 These sources informed the design. They did not test SplitProof.

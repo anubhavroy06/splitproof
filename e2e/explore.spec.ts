@@ -126,7 +126,7 @@ test('mystery player: the guided solution works for every rule and keeps the rul
   expect(new Set(seen).size).toBe(1)
 })
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 768, 1024, 1440]) {
   test(`new screens fit at ${width} pixels @layout`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await chooseRule(page, 0)

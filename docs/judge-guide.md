@@ -11,17 +11,24 @@
 
 ## Two more minutes
 
-1. Select **Explain why it changed**. Try "I compared the bottom numbers" to see what it leaves out, then retry.
+1. Open [Mystery Player](https://splitproof.pages.dev/#mystery). Test **5/8 and 4/7**, then **1/2 and 1/3**. Mark the rules your tests rule out, then name the rule. Those two pairs always settle it.
+2. Open the [sample class](https://splitproof.pages.dev/#sample). 18 invented learners chose 5/8. Only 11 of them selected a valid reason. Select **Vote again** to compare two rounds. All of its data is invented.
+
+## The full lesson
+
+1. After the lab, select **Explain why it changed**. Try "I compared the bottom numbers" to see what it leaves out, then retry.
 2. Select **Try fresh fractions** and answer three pairs. For the second pair, explain in your own words before the listed reasons appear. No feedback appears until all three are saved.
 3. Give one right choice with a weak reason. The evidence card shows the exact reason you selected and one question to ask next.
-4. Open **Try the mirror challenge**. The number that breaks the rule is different this time.
+4. Two more rules open from the card and the guide. Sam counts missing pieces and Ravi picks the smaller bottom number.
+5. Build a [challenge](https://splitproof.pages.dev/#challenge), or open [one ready to answer](https://splitproof.pages.dev/#challenge=gap.1-2.5-8).
 
 ## For teachers
 
-- Mira and Jo are invented. Their choices are scripted and do not describe a student.
-- Ask "What did your test show about Jo's rule?" before you discuss the answer.
+- Follow the [20-minute lesson plan](https://splitproof.pages.dev/teacher). It needs [Class](https://splitproof.pages.dev/#class) and one device per learner or pair.
+- Print the [guide to the three rules](https://splitproof.pages.dev/rule-guide) for yourself and the [follow-up sheets](https://splitproof.pages.dev/follow-up) for about a week later.
+- Class results stay hidden until at least five learners have voted. Selecting **End class** deletes the votes.
+- The players are invented. Their choices are scripted and do not describe a student.
 - The card records hints and guided solutions. It is not a grade.
-- The [printable follow-up](https://splitproof.pages.dev/teacher) has a new pair for about a week later, with the solution on its own page.
 
 ## Reset
 
