@@ -1,25 +1,32 @@
 # Verification
 
-Checked on 27 December 2026 with Node 24.22.3 on Linux. The release build ID is `dedfdf8d15135f52`, shown in [`/version.json`](https://splitproof.pages.dev/version.json). It was built from commit [`2398292`](https://github.com/anubhavroy06/splitproof/commit/239829215be37f55b5d2745a983b85106d3c1daf). Later changes to documents do not alter the build ID.
+Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `2734138e5a479b4e`, from commit [`1bae8d9`](https://github.com/anubhavroy06/splitproof/commit/1bae8d9cdb61b1088a4ff93d852fbfcb30ee91ea). [`/release.json`](https://splitproof.pages.dev/release.json) shows both. Later changes to documents do not alter the build ID.
+
+| Deployment | ID | Build |
+| --- | --- | --- |
+| Live | `4a5a67cc-74d3-4b52-adbd-6bdb0da4bf37` | `2734138e5a479b4e` |
+| Preview, same files | `286c9115-0a9a-4a13-9291-0aad988b7123` | `2734138e5a479b4e` |
+| To roll back to | `44d21e4b-7062-4ac6-b2f7-1e1857cbaf2a` | `dedfdf8d15135f52` |
 
 ## Results
 
-| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52160045089) | Live site |
-| --- | --- | --- | --- |
-| Types and lint | Pass | Pass | – |
-| Unit, API and component tests | 185 passed | Pass | – |
-| Independent check of all four rules | 4,356 pairs | Pass | – |
-| Browser tests | 85 passed | Pass | 85 passed |
-| Published files match the build | – | – | 17 of 17 |
-| Dependency audit | 0 known issues | Pass | – |
-| Secret scan of history and build | 0 findings | Not run | – |
+| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52173759095) | Preview | Live site |
+| --- | --- | --- | --- | --- |
+| Types and lint | Pass | Pass | – | – |
+| Unit, API and component tests | 313 passed | Pass | – | – |
+| Independent check of all four rules | 4,356 pairs | Pass | – | – |
+| Browser tests | 89 passed | Pass | 84 passed, 5 failed | 89 passed |
+| Published files match the build | – | – | 18 of 18 | 18 of 18 |
+| Dependency audit | 0 known issues | Pass | – | – |
 
-The live site has AI feedback switched off. It failed its [accuracy gate](evaluation.md#ai-labels-tested-failed-switched-off) twice.
+The five preview failures are the class tests that need a server. Previews have no database, so classes are off there. The same tests passed locally, in CI and on the live site.
+
+The live site has AI feedback switched off. It failed its [accuracy gate](evaluation.md#third-evaluation-policy-3) three times.
 
 The browser tests cover:
 
 - The main path in Chromium, Firefox and WebKit, and in Chromium with phone touch emulation.
-- All three faulty rules, Mystery Player for each hidden rule, and challenge links, including broken ones.
+- All three faulty rules, Mystery Player for each hidden rule and its hints, step-by-step proofs, fresh pairs, and challenge links, including broken ones.
 - Wrong answers, hints, the guided solution, retries, double clicks and reset.
 - A class with one teacher and six learners who vote twice, and the labelled sample class.
 - The full lesson with the network off, and with the server failing.
@@ -30,7 +37,16 @@ The browser tests cover:
 
 ## Class load
 
-`scripts/load-test.mjs` ran an invented class of 30 on a preview of an earlier build, and every learner voted twice. There were no errors and every vote was counted. The [architecture notes](architecture.md#load-and-cost) list the timings and the free-plan capacity.
+`scripts/load-test.mjs` ran invented classes on a local copy of this version. Every learner voted twice.
+
+| Learners | Classes at once | Errors |
+| --- | --- | --- |
+| 5 | 1 | 0 |
+| 30 | 1 | 0 |
+| 60 | 1 | 0 |
+| 30 each | 2 | 0 |
+
+A separate API test ran five classes of 60 at once and kept every vote in its own class. On the live site, only the browser test's class of six has been tried with this version. A class of 30 was last measured on a preview of the first class release. The [architecture notes](architecture.md#load-and-cost) list those timings and the free-plan capacity.
 
 ## Speed
 
@@ -38,12 +54,14 @@ One phone-sized lab setup was used: 1.6 Mbit/s, 150 ms delay and a 4× slower pr
 
 | Measure | Result | Target |
 | --- | --- | --- |
-| Transferred on first load | 175 kB | 220 kB or less |
-| Largest content shown | about 1.0 s | under 2 s |
+| Transferred on first load | 183 kB | 220 kB or less |
+| Largest content shown | about 1.1 s | under 2 s |
 | Layout shift | 0.001 | under 0.05 |
-| Slowest interaction | 72 to 104 ms | under 200 ms |
+| Slowest interaction | 64 ms | under 200 ms |
 
-## Problems found and fixed in this version
+## Problems found and fixed
+
+The [upgrade record](ai-upgrade-plan.md#issue-ledger) lists the problems from this upgrade. These came from the release before it:
 
 - Learners could spot the credited reason from its writing style.
 - The evidence card printed on two pages.

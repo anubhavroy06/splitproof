@@ -32,7 +32,7 @@ flowchart TD
 | V2-AI-05 | P0 | The reason API accepted any pair and text | Fixed. It accepts one known task and bounded text, and screens the text first. |
 | V2-AI-06 | P0 | No shared compute budget or outage rule | Fixed in code and tested with a fake model. Not used while feedback is off. |
 | V2-UI-07 | P0 | Opening the checker sent a request, and a late reply could appear under changed words | Fixed. `tests/check.test.tsx` |
-| V2-CLASS-08 | P0 | A teacher's screen could mix two moments | Fixed. One transaction per read, and older replies are dropped. Votes and reads have no limit per class. |
+| V2-CLASS-08 | P0 | A teacher's screen could mix two moments | Mostly fixed. One transaction per read, and older replies are dropped. **Open:** reads and votes have no rate limit, because counting each one would cost a database write. |
 | V2-CLASS-09 | P0 | Expired rows waited for the next new class, and small groups showed how sure people were | Improved. Cleanup also runs when a class ends. "Sure" is hidden for groups under three. |
 | V2-SCALE-10 | P1 | About 7,440 reads for each 20-minute class | Fixed. About 2,900 in simulation. `scripts/poll-model.mjs` |
 | V2-CLASS-11 | P1 | "Compared with one half" was credited on pairs it cannot settle | Fixed. The board says it does not settle that pair. |
@@ -61,10 +61,10 @@ Provider pages were read on 27 December 2026 UTC.
 
 | Event | Response |
 | --- | --- |
-| Slow reply, server error or temporary capacity limit | One try with the other model inside the same four-second limit |
+| Server error, temporary capacity limit or malformed reply | One try with the other model inside the same four-second limit |
+| No reply within four seconds | No second try |
 | Daily free allowance used up | Both models stop until 00:00 UTC |
 | Refused access, or a missing or retired model | No second try |
-| Malformed reply | Not used |
 | Any failure | The number check still works |
 
 Each call reserves its worst-case cost in D1 first. The daily cap is 4,000 neurons of the 10,000 [free each day](https://developers.cloudflare.com/workers-ai/platform/pricing/). A call that fails or reports no usage keeps its full reservation.
