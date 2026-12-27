@@ -1,16 +1,17 @@
 # Verification
 
-Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `2734138e5a479b4e`, from commit [`1bae8d9`](https://github.com/anubhavroy06/splitproof/commit/1bae8d9cdb61b1088a4ff93d852fbfcb30ee91ea). [`/release.json`](https://splitproof.pages.dev/release.json) shows both. Later changes to documents do not alter the build ID.
+Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `e9c3bef986266349`, from commit [`2a62d1c`](https://github.com/anubhavroy06/splitproof/commit/2a62d1c8712ea865e64f7f0c2d549c7de1f292c0). [`/release.json`](https://splitproof.pages.dev/release.json) shows both. Later changes to documents do not alter the build ID.
 
 | Deployment | ID | Build |
 | --- | --- | --- |
-| Live | `4a5a67cc-74d3-4b52-adbd-6bdb0da4bf37` | `2734138e5a479b4e` |
-| Preview, same files | `286c9115-0a9a-4a13-9291-0aad988b7123` | `2734138e5a479b4e` |
-| To roll back to | `44d21e4b-7062-4ac6-b2f7-1e1857cbaf2a` | `dedfdf8d15135f52` |
+| Live | `70926bfe-443a-4a11-bce9-3cc5d4fb762f` | `e9c3bef986266349` |
+| Preview, same files | `8752248c-49e7-4b6a-a069-741421a5a62e` | `e9c3bef986266349` |
+| Upgrade before the last display fix | `4a5a67cc-74d3-4b52-adbd-6bdb0da4bf37` | `2734138e5a479b4e` |
+| Before the upgrade | `44d21e4b-7062-4ac6-b2f7-1e1857cbaf2a` | `dedfdf8d15135f52` |
 
 ## Results
 
-| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52173759095) | Preview | Live site |
+| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52175842512) | Preview | Live site |
 | --- | --- | --- | --- | --- |
 | Types and lint | Pass | Pass | – | – |
 | Unit, API and component tests | 313 passed | Pass | – | – |
@@ -18,6 +19,8 @@ Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live bu
 | Browser tests | 89 passed | Pass | 84 passed, 5 failed | 89 passed |
 | Published files match the build | – | – | 18 of 18 | 18 of 18 |
 | Dependency audit | 0 known issues | Pass | – | – |
+
+The speed figures below were measured on build `2734138e5a479b4e`. The live build differs from it by one style rule.
 
 The five preview failures are the class tests that need a server. Previews have no database, so classes are off there. The same tests passed locally, in CI and on the live site.
 
