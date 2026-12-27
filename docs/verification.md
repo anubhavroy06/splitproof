@@ -1,6 +1,6 @@
 # Verification
 
-Checked on 27 December 2026 with Node 24.22.3 on Linux. The release build ID is `ca168bbaecd91d9e`, shown in [`/version.json`](https://splitproof.pages.dev/version.json).
+Checked on 27 December 2026 with Node 24.22.3 on Linux. The release build ID is `67b5b960d6663b7f`, shown in [`/version.json`](https://splitproof.pages.dev/version.json).
 
 ## Results
 
@@ -33,6 +33,7 @@ A phone-sized load on a simulated slow connection (1.6 Mbit/s, 150 ms delay, 4×
 - A fade-in briefly lowered text contrast. The motion no longer changes opacity.
 - The number choices were narrower than 44 pixels on small screens.
 - The test table overflowed the page with enlarged text. It now scrolls inside its own region.
+- Printed fractions had no bar, because browsers leave out backgrounds when printing.
 - Two tests acted before the page or its fonts had finished loading.
 
 ## Not checked

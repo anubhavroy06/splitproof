@@ -158,6 +158,8 @@ test('direct links, refresh, print and reset recover cleanly', async ({ page, co
   await page.goto('/#report')
   await expect(page.locator('.steps')).toBeHidden()
   await expect(heading(page, 'My experiment')).toBeVisible()
+  // Browsers drop backgrounds when printing, so the bar has to be a border.
+  await expect(page.locator('.report .fraction-bar').first()).toHaveCSS('border-top-style', 'solid')
   await page.emulateMedia({ media: 'screen' })
 
   await page.goto('/#demo')

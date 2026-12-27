@@ -69,7 +69,7 @@ h1:focus, h2:focus, main:focus, div:focus, fieldset:focus { outline: none; }
 
 .fraction { display: inline-block; position: relative; vertical-align: middle; font-family: var(--display); font-weight: 600; font-variant-numeric: lining-nums; }
 .fraction-stack { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; min-width: 1.1em; }
-.fraction-bar { align-self: stretch; height: max(2px, 0.06em); background: currentColor; margin: 0.12em 0; }
+.fraction-bar { align-self: stretch; border-top: max(2px, 0.06em) solid currentColor; margin: 0.12em 0; }
 .fraction-inline { font-size: 0.95em; margin-inline: 0.12em; }
 .fraction-medium { font-size: 1.4rem; }
 .fraction-large { font-size: clamp(2.6rem, 2rem + 3vw, 4rem); }
