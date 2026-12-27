@@ -7,7 +7,7 @@ import { nextDelay, pollSeconds, useClass } from '../src/class/useClass'
 import { classReasons, discussion, keySplit, presetFor, summarize } from '../src/content/class'
 import { SAMPLE_PAIR, SAMPLE_ROUNDS } from '../src/content/sample'
 import { TRANSFER_ITEMS } from '../src/content/lesson'
-import type { LearnerState, Pair, RoundResult, TeacherState } from '../src/shared/api'
+import { MIN_SURE, type LearnerState, type Pair, type RoundResult, type TeacherState } from '../src/shared/api'
 
 afterEach(() => {
   sessionStorage.clear()
@@ -20,7 +20,8 @@ test('the sample has 24 answers in each vote and says so', async () => {
   expect(SAMPLE_ROUNDS.map(total)).toEqual([24, 24])
   for (const { tallies } of SAMPLE_ROUNDS) {
     for (const { sure, count, reason } of tallies) {
-      expect(sure).toBeLessThanOrEqual(count)
+      if (count < MIN_SURE) expect(sure).toBeNull()
+      else expect(sure).toBeLessThanOrEqual(count)
       expect(classReasons(SAMPLE_PAIR).map(({ id }) => id)).toContain(reason)
     }
   }
