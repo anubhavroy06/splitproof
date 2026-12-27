@@ -1,11 +1,12 @@
 import { compare, type Comparison } from '../domain/fractions'
+import { halfSettles } from '../domain/proof'
 import type { ReasonId } from '../domain/scoring'
 import type { Pair, RoundResult, Tally } from '../shared/api'
 import { TRANSFER_ITEMS, followUp } from './lesson'
 import { symbol } from './words'
 
-/** `works` means the reason can settle this pair. On a pair the teacher made, it is only a general method. */
-export type ReasonKind = 'works' | 'faulty' | 'unsure'
+/** `works` means the reason can settle this pair. `partial` is one half on a pair that one half cannot settle. */
+export type ReasonKind = 'works' | 'partial' | 'faulty' | 'unsure'
 
 export interface ClassReason {
   readonly id: ReasonId
@@ -13,8 +14,11 @@ export interface ClassReason {
   readonly kind: ReasonKind
 }
 
-const kindOf = (id: ReasonId): ReasonKind =>
-  id === 'unsure' ? 'unsure' : id === 'digits' || id === 'gap' ? 'faulty' : 'works'
+const kindOf = (id: ReasonId, pair: Pair): ReasonKind => {
+  if (id === 'unsure') return 'unsure'
+  if (id === 'digits' || id === 'gap') return 'faulty'
+  return id === 'half' && !presetFor(pair) && !halfSettles(pair) ? 'partial' : 'works'
+}
 
 const GENERAL: readonly Omit<ClassReason, 'kind'>[] = [
   { id: 'digits', text: 'I looked for the larger numbers.' },
@@ -29,7 +33,7 @@ const same = (a: Pair, b: Pair) => a.every((value, i) => value.n === b[i]?.n && 
 export const presetFor = (pair: Pair) => TRANSFER_ITEMS.find((item) => same(item.pair, pair))
 
 export function classReasons(pair: Pair): readonly ClassReason[] {
-  return (presetFor(pair)?.reasons ?? GENERAL).map((reason) => ({ ...reason, kind: kindOf(reason.id) }))
+  return (presetFor(pair)?.reasons ?? GENERAL).map((reason) => ({ ...reason, kind: kindOf(reason.id, pair) }))
 }
 
 const total = (tallies: readonly Tally[]) => tallies.reduce((sum, { count }) => sum + count, 0)
@@ -38,7 +42,7 @@ export interface PickSummary {
   readonly side: Comparison
   readonly count: number
   readonly correct: boolean
-  readonly reasons: readonly (ClassReason & { readonly count: number; readonly sure: number })[]
+  readonly reasons: readonly (ClassReason & { readonly count: number; readonly sure: number | null })[]
 }
 
 export function summarize(pair: Pair, { tallies }: RoundResult): readonly PickSummary[] {
@@ -50,12 +54,12 @@ export function summarize(pair: Pair, { tallies }: RoundResult): readonly PickSu
       side,
       count: total(rows),
       correct: side === truth,
-      reasons: (['works', 'faulty', 'unsure'] as const).flatMap((kind) =>
+      reasons: (['works', 'partial', 'faulty', 'unsure'] as const).flatMap((kind) =>
         reasons
           .filter((reason) => reason.kind === kind)
           .map((reason) => {
             const chosen = rows.filter((row) => row.reason === reason.id)
-            return { ...reason, count: total(chosen), sure: chosen.reduce((sum, { sure }) => sum + sure, 0) }
+            return { ...reason, count: total(chosen), sure: chosen.reduce<number | null>((sum, { sure }) => (sum === null || sure === null ? null : sum + sure), 0) }
           })
           .filter((reason) => reason.count > 0),
       ),
@@ -81,6 +85,9 @@ export function discussion(pair: Pair, { tallies }: RoundResult): string {
   const faulty = (['digits', 'gap'] as const).filter((id) => count(id) > 0).sort((a, b) => count(b) - count(a))[0]
   if (faulty === 'digits') return `Some of you looked at the larger numbers. ${followUp('digits', false, true).replace('your', 'that')}`
   if (faulty === 'gap') return `Some of you counted missing pieces. ${followUp('gap', false, true).replace('your', 'that')}`
+  if (count('half') > 0 && classReasons(pair).some(({ id, kind }) => id === 'half' && kind === 'partial')) {
+    return 'Some of you used one half. Both fractions are on the same side of it. What else would settle this pair?'
+  }
   if (count('unsure') > 0) return followUp('unsure', false, true)
   return presetFor(pair) ? 'Who can prove it a second way?' : 'How did your method settle this pair? Show each step.'
 }

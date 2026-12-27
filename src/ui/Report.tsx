@@ -205,6 +205,7 @@ export function Report({ run, go }: ScreenProps) {
             Try the mirror challenge
           </CommitButton>
         )}
+        {complete && <CommitButton onClick={() => go('practice')}>Practice fresh pairs</CommitButton>}
         {complete && <CommitButton onClick={() => go('rules')}>Break another rule</CommitButton>}
         {complete && <CommitButton onClick={() => go('mystery')}>Meet the Mystery Player</CommitButton>}
         <CommitButton onClick={() => window.print()}>Print my evidence</CommitButton>

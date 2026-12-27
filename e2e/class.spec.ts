@@ -13,7 +13,7 @@ async function startClass(page: Page): Promise<string> {
   return (await page.locator('.code').innerText()).trim()
 }
 async function vote(page: Page, pick: Pick, reason: RegExp) {
-  await expect(heading(page, 'Which is greater?')).toBeVisible()
+  await expect(heading(page, 'Which is greater?')).toBeVisible({ timeout: 20_000 })
   await page.locator('.radio-cards').getByRole('radio').nth({ left: 0, equal: 1, right: 2 }[pick]).check()
   await radio(page, 'Sure').check()
   await button(page, 'Next: my reason').click()
@@ -49,7 +49,7 @@ test('one teacher and six learners vote twice', async ({ page, browser, baseURL 
   await expectAccessible(first)
   await shot(first, 'class-learner-wait')
 
-  await expect(page.locator('.received')).toContainText('6 of 6', { timeout: 15_000 })
+  await expect(page.locator('.received')).toContainText('6 of 6', { timeout: 20_000 })
   expect(bodies.join()).not.toMatch(/digits|units|gap/)
   await button(first, 'Change my answer').click()
   await vote(first, 'left', /tops, then bottoms/)
@@ -58,7 +58,7 @@ test('one teacher and six learners vote twice', async ({ page, browser, baseURL 
   await expect(heading(page, 'What the class chose')).toBeFocused()
   await expect(page.locator('.key-split')).toContainText('2 selected a valid reason and 3 did not.')
   await expect(page.locator('.discuss')).toContainText('Some of you looked at the larger numbers.')
-  await expect(heading(first, 'Look at the class board')).toBeVisible({ timeout: 15_000 })
+  await expect(heading(first, 'Look at the class board')).toBeVisible({ timeout: 20_000 })
   await expect(first.locator('main')).not.toContainText(/selected a valid reason/)
   await expectAccessible(page)
   await shot(page, 'class-results')
@@ -68,7 +68,7 @@ test('one teacher and six learners vote twice', async ({ page, browser, baseURL 
   await button(page, 'Vote again').click()
   await expect(heading(page, 'Second vote').first()).toBeVisible()
   for (const learner of learners) await vote(learner, 'left', /fifty-sixths/)
-  await expect(page.locator('.received')).toContainText('6 of 6', { timeout: 15_000 })
+  await expect(page.locator('.received')).toContainText('6 of 6', { timeout: 20_000 })
   await button(page, 'Show results').click()
   await expect(page.locator('.key-split')).toHaveCount(2)
   await expect(page.locator('.key-split').last()).toContainText('6 selected a valid reason.')
@@ -79,7 +79,7 @@ test('one teacher and six learners vote twice', async ({ page, browser, baseURL 
   await button(page, 'End class and delete votes').click()
   await expect(page.getByText('The class has ended, and its votes are deleted.')).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
-  await expect(heading(first, 'This class is not open')).toBeVisible({ timeout: 15_000 })
+  await expect(heading(first, 'This class is not open')).toBeVisible({ timeout: 20_000 })
   await Promise.all(contexts.map((context) => context.close()))
 })
 

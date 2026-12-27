@@ -1,63 +1,100 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ApiFailure, call } from '../class/api'
-import { FEEDBACK, LOCAL, PRIVATE } from '../content/feedback'
-import type { Health, Pair, ReasonReply } from '../shared/api'
-import { REASON_LIMIT } from '../shared/api'
-import { checkArithmetic } from '../shared/arithmetic'
-import { findPrivate } from '../shared/private'
+import { FEEDBACK, LOCAL, PRIVATE, claimMessage } from '../content/feedback'
+import { REASON_LIMIT, parseReasonReply, type Pair, type ReasonTask } from '../shared/api'
+import { MODEL_FEEDBACK_APPROVED } from '../shared/release'
+import { routeWords } from '../shared/route'
 import { CommitButton } from './controls'
 import { MathText } from './Fraction'
 
-type Result = { readonly step: string | null; readonly text: string }
+interface Result {
+  readonly claim: string | null
+  readonly text: string
+  /** The exact words this result belongs to, when a model could still say more about them. */
+  readonly ask: string | null
+  /** A model chose this, so the learner can wave it away. */
+  readonly guess?: boolean
+}
 
 const RESTING = 'Reasoning feedback is resting right now. Try reading your reason to someone and ask what they would change.'
+const SLOW = 'That is a lot of checks. Take a short break, then try again.'
+
+/** The part that needs no connection. It always runs first, whatever else is available. */
+function checkHere(words: string, pair: Pair): Result | { readonly error: string } {
+  const route = routeWords(words, pair)
+  if (route.kind === 'block') {
+    if (route.code === 'private') return { error: PRIVATE[route.found] }
+    return { error: route.code === 'empty' ? 'Write a few words first.' : 'That is too long to check. Try a shorter reason.' }
+  }
+  if (route.kind === 'local') return { claim: route.claim.text, text: claimMessage(route.claim), ask: null }
+  if (route.kind === 'clarify') return { claim: null, text: FEEDBACK[route.code], ask: null }
+  const { claims, unread } = route.report
+  return { claim: null, text: claims.length > 0 ? LOCAL.fine : unread.includes('unclear') ? LOCAL.unread : LOCAL.none, ask: words.trim() }
+}
 
 /** Optional, and only after all three first answers are locked, so it cannot change them. */
-export function CheckReasoning({ pair, start }: { pair: Pair; start: string }) {
+export function CheckReasoning({
+  pair,
+  task,
+  start,
+  model = MODEL_FEEDBACK_APPROVED,
+}: {
+  pair: Pair
+  task: ReasonTask
+  start: string
+  model?: boolean
+}) {
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
+  const pending = useRef<AbortController | null>(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState(start)
-  const [model, setModel] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<Result | null>(null)
 
   useEffect(() => {
-    if (!open) return
-    field.current?.focus()
-    const stop = new AbortController()
-    call<Health>('health', { method: 'GET', timeout: 4000, signal: stop.signal }).then(
-      ({ ai }) => setModel(ai === true),
-      () => !stop.signal.aborted && setModel(false),
-    )
-    return () => stop.abort()
+    if (open) field.current?.focus()
   }, [open])
+  useEffect(() => () => pending.current?.abort(), [])
 
   if (!open) return <CommitButton onClick={() => setOpen(true)}>Check my explanation</CommitButton>
 
-  const check = async () => {
+  /** Any change to the words cancels a check in progress, so a late reply can never sit under different words. */
+  const clear = () => {
+    pending.current?.abort()
+    pending.current = null
+    setBusy(false)
     setResult(null)
     setError(null)
-    const words = text.trim()
-    const found = findPrivate(words)
-    if (!words || (model && found)) {
-      setError(found ? PRIVATE[found] : 'Write a few words first.')
-      field.current?.focus()
-      return
-    }
-    const { checked, wrong } = checkArithmetic(words, pair)
-    if (wrong) return setResult({ step: wrong, text: FEEDBACK.step })
-    if (!model) return setResult({ step: null, text: checked ? LOCAL.fine : LOCAL.none })
+  }
+
+  const check = () => {
+    clear()
+    const found = checkHere(text, pair)
+    if (!('error' in found)) return setResult(found)
+    setError(found.error)
+    field.current?.focus()
+  }
+
+  const askModel = async (words: string) => {
+    clear()
+    const mine = new AbortController()
+    pending.current = mine
     setBusy(true)
+    let answer = RESTING
     try {
-      const { feedback, step } = await call<ReasonReply>('reason', { method: 'POST', body: { pair, text: words }, timeout: 5000 })
-      setResult({ step, text: Object.hasOwn(FEEDBACK, feedback) ? FEEDBACK[feedback] : RESTING })
+      const reply = parseReasonReply(
+        await call('reason', { method: 'POST', body: { version: 2, task, text: words }, timeout: 6000, signal: mine.signal }),
+      )
+      if (reply && reply.feedback !== 'claim') answer = FEEDBACK[reply.feedback]
     } catch (failure) {
-      setResult({ step: null, text: failure instanceof ApiFailure && failure.code === 'slow_down' ? 'That is a lot of checks. Take a short break, then try again.' : RESTING })
-    } finally {
-      setBusy(false)
+      if (failure instanceof ApiFailure && failure.code === 'slow_down') answer = SLOW
     }
+    if (pending.current !== mine) return
+    pending.current = null
+    setBusy(false)
+    setResult({ claim: null, text: answer, ask: null, guess: answer !== RESTING && answer !== SLOW })
   }
 
   return (
@@ -75,48 +112,46 @@ export function CheckReasoning({ pair, start }: { pair: Pair; start: string }) {
         aria-invalid={error ? true : undefined}
         onChange={(event) => {
           setText(event.target.value)
-          setResult(null)
-          setError(null)
+          clear()
         }}
       />
       <p id={`${id}-note`} className="small">
-        {model
-          ? 'This sends your words to Cloudflare to choose feedback. SplitProof doesn’t save them. Don’t include your name.'
-          : 'This checks number steps, such as 5/8 = 35/56, on this device. Nothing is sent, and it is not scored.'}
+        This checks number steps, such as 5/8 = 35/56, on this device. Nothing is sent, and it is not scored.
       </p>
       {error && (
         <p id={`${id}-error`} className="error" role="alert">
           {error}
         </p>
       )}
-      <CommitButton disabled={busy || model === null} onClick={() => void check()}>
-        {busy ? 'Checking…' : model ? 'Check my reasoning' : 'Check my number steps'}
-      </CommitButton>
+      <CommitButton onClick={check}>Check my number steps</CommitButton>
       <div role="status">
+        {busy && <p className="notice">Checking…</p>}
         {result && (
           <div className="notice">
-            {result.step && (
+            {result.claim && (
               <p>
                 <strong>
-                  Check this step: <MathText>{result.step}</MathText>
+                  Look at this: <MathText>{result.claim}</MathText>
                 </strong>
               </p>
             )}
             <p>
               <MathText>{result.text}</MathText>
             </p>
-            <CommitButton
-              className="link-button"
-              onClick={() => {
-                setResult(null)
-                field.current?.focus()
-              }}
-            >
-              That’s not what I meant
-            </CommitButton>
+            {result.guess && (
+              <CommitButton className="link-button" onClick={clear}>
+                That’s not what I meant
+              </CommitButton>
+            )}
           </div>
         )}
       </div>
+      {model && result?.ask && (
+        <>
+          <p className="small">You can also ask about the rest. That sends your words to Cloudflare to choose feedback. SplitProof doesn’t save them.</p>
+          <CommitButton onClick={() => void askModel(result.ask as string)}>Send my words for feedback</CommitButton>
+        </>
+      )}
     </section>
   )
 }

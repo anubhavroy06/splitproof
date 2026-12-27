@@ -1,7 +1,7 @@
 // Scores saved model output against the labels written beforehand. It calls no model.
 // Usage: npm run eval:score
 import { readFileSync } from 'node:fs'
-import { LABELS, decide, read } from '../server/judge.ts'
+import { LABELS, decide, read } from './policy-v2.ts'
 
 const load = (name) => readFileSync(new URL(name, import.meta.url), 'utf8')
 const rows = load('reasons.jsonl').trim().split('\n').map((line) => JSON.parse(line))

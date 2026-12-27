@@ -6,8 +6,6 @@ const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 
 export const LIMITS = {
-  flashPerDay: 4000,
-  secondPerDay: 300,
   reasonPerMinute: 10,
   reasonPerDay: 60,
   classesPerDay: 200,

@@ -5,6 +5,7 @@ import { MathText } from '../ui/Fraction'
 
 function kindLabel(kind: ReasonKind, preset: boolean): string {
   if (kind === 'works') return preset ? 'Valid reason' : 'Method that can work'
+  if (kind === 'partial') return 'Doesn’t settle this pair'
   return kind === 'faulty' ? 'Rule that can fail' : 'Not sure'
 }
 
@@ -60,9 +61,7 @@ function Round({ pair, result, title }: { pair: Pair; result: RoundResult; title
                         : <MathText>{text}</MathText>
                       </>
                     )}{' '}
-                    <span className="small">
-                      {sure} said “sure”
-                    </span>
+                    {sure !== null && <span className="small">{sure} said “sure”</span>}
                   </span>
                 </li>
               ))}

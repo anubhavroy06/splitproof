@@ -5,5 +5,7 @@
   "pages_build_output_dir": "./dist",
   // Local runs use a private copy of the database under .wrangler. Only the deployed site uses this ID.
   "d1_databases": [{ "binding": "DB", "database_name": "splitproof", "database_id": "77a1740a-2ef0-4418-9aae-c278173ad58e" }],
-  "vars": { "CLASS_ENABLED": "true", "AI_ENABLED": "false" }
+  "vars": { "CLASS_ENABLED": "true", "AI_ENABLED": "false" },
+  // A preview never touches the live database, so classes are off there. They are tested against a local copy.
+  "env": { "preview": { "d1_databases": [], "vars": { "CLASS_ENABLED": "false", "AI_ENABLED": "false" } } }
 }

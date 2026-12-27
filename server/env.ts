@@ -1,7 +1,7 @@
 import type { D1Database, Fetcher } from '@cloudflare/workers-types'
 
 export interface DecisionModel {
-  run(model: string, input: unknown, options?: { signal?: AbortSignal }): Promise<unknown>
+  run(model: string, input: unknown, options?: { signal?: AbortSignal; gateway?: { id: string; skipCache: boolean; collectLog: boolean } }): Promise<unknown>
 }
 
 export interface Env {
@@ -13,4 +13,6 @@ export interface Env {
   /** Set to "true" to offer reasoning feedback. Any other value turns it off without a rebuild. */
   readonly AI_ENABLED?: string
   readonly CLASS_ENABLED?: string
+  /** Optional name of an AI Gateway in the same account. None exists for this release. */
+  readonly AI_GATEWAY?: string
 }

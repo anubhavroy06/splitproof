@@ -8,6 +8,7 @@ import { CommitButton, ComparisonChoice, ConfidenceChoice, RadioSet, useFocusOnC
 import { CheckReasoning } from './CheckReasoning'
 import { MathText } from './Fraction'
 import { NumberLine } from './NumberLine'
+import { ProveIt } from './ProveIt'
 import { InMyWords, WordsStep } from './Words'
 import type { ScreenProps } from './Demo'
 
@@ -151,9 +152,10 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
                   {item.id === WORDS_ITEM && (
                     <>
                       <InMyWords words={run.words} />
-                      <CheckReasoning pair={item.pair} start={run.words?.how === 'written' ? run.words.text : ''} />
+                      <CheckReasoning pair={item.pair} task="t2" start={run.words?.how === 'written' ? run.words.text : ''} />
                     </>
                   )}
+                  <ProveIt pair={item.pair} />
                   <Practice item={item} dispatch={dispatch} />
                 </div>
               </li>

@@ -3,6 +3,7 @@ import { classReasons } from '../src/content/class'
 import {
   MAX_MEMBERS,
   MIN_RESPONSES,
+  MIN_SURE,
   parseCode,
   parseCreate,
   parseEmpty,
@@ -14,8 +15,10 @@ import {
   type Created,
   type LearnerState,
   type Pair,
+  type RoundBody,
   type RoundResult,
   type Tally,
+  type TeacherState,
 } from '../src/shared/api'
 import { Problem, json, readBody } from './http'
 import { hashKey, isKey, randomCode, randomKey } from './keys'
@@ -65,11 +68,18 @@ async function requireTeacher(context: ClassContext, code: string): Promise<Clas
   return row
 }
 
-const pairOf = (row: ClassRow): Pair => {
+const pairOf = (row: Pick<ClassRow, 'pair'>): Pair => {
   const pair = parsePair(JSON.parse(row.pair))
   if (!pair) throw new Error('Stored pair is not valid')
   return pair
 }
+
+/** Deletes a few closed classes at a time. A closed class is already unreachable, whether or not this has run yet. */
+const sweep = (db: D1Database, now: number) =>
+  db.batch([
+    db.prepare('DELETE FROM classes WHERE code IN (SELECT code FROM classes WHERE expires_at <= ?1 ORDER BY expires_at LIMIT 5)').bind(now),
+    sweepCounters(db, now),
+  ])
 
 async function create(context: ClassContext): Promise<Response> {
   const { request, db, secret, now } = context
@@ -83,10 +93,7 @@ async function create(context: ClassContext): Promise<Response> {
     ],
     now,
   )
-  await db.batch([
-    db.prepare('DELETE FROM classes WHERE code IN (SELECT code FROM classes WHERE expires_at <= ?1 LIMIT 20)').bind(now),
-    sweepCounters(db, now),
-  ])
+  await sweep(db, now)
   const key = randomKey()
   const hash = await hashKey(key)
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -118,21 +125,39 @@ async function join(context: ClassContext, code: string): Promise<Response> {
   return json({ code, key } satisfies Created, 201)
 }
 
-async function teacherState(db: D1Database, row: ClassRow): Promise<ClassState> {
-  const lastShown = row.status === 'shown' ? row.round : row.round - 1
-  const [members, received, shown] = await db.batch<Record<string, unknown>>([
-    db.prepare('SELECT COUNT(*) AS total FROM members WHERE class_code = ?1').bind(row.code),
-    db.prepare('SELECT COUNT(*) AS total FROM responses WHERE class_code = ?1 AND round = ?2').bind(row.code, row.round),
+interface Row {
+  readonly [column: string]: unknown
+}
+
+/**
+ * One batch is one transaction, so the round, the counts and the results always describe the same moment.
+ * Every query finds the round for itself instead of trusting an earlier read. Returns null for any other key.
+ */
+async function teacherState(db: D1Database, code: string, hash: string, now: number): Promise<ClassState | null> {
+  const mine = 'c.code = ?1 AND c.teacher_hash = ?2 AND c.expires_at > ?3'
+  const [found, shown] = await db.batch<Row>([
     db
       .prepare(
-        `SELECT round, pick, reason, COUNT(*) AS count, SUM(confidence = 'sure') AS sure FROM responses
-         WHERE class_code = ?1 AND round BETWEEN ?2 AND ?3 GROUP BY round, pick, reason ORDER BY round, pick, reason`,
+        `SELECT c.code, c.teacher_hash, c.round, c.first_round, c.pair, c.status,
+           (SELECT COUNT(*) FROM members WHERE class_code = c.code) AS joined,
+           (SELECT COUNT(*) FROM responses WHERE class_code = c.code AND round = c.round) AS received
+         FROM classes c WHERE ${mine}`,
       )
-      .bind(row.code, row.first_round, lastShown),
+      .bind(code, hash, now),
+    db
+      .prepare(
+        `SELECT r.round, r.pick, r.reason, COUNT(*) AS count, SUM(r.confidence = 'sure') AS sure
+         FROM classes c JOIN responses r ON r.class_code = c.code AND r.round BETWEEN c.first_round AND c.round - (c.status = 'open')
+         WHERE ${mine} GROUP BY r.round, r.pick, r.reason ORDER BY r.round, r.pick, r.reason`,
+      )
+      .bind(code, hash, now),
   ])
+  const row = found?.results[0] as (ClassRow & { joined: number; received: number }) | undefined
+  if (!row) return null
   const results = new Map<number, Tally[]>()
   for (const { round, ...tally } of (shown?.results ?? []) as unknown as (Tally & { round: number })[]) {
-    results.set(round, [...(results.get(round) ?? []), tally])
+    // Two people who share an answer and a reason could otherwise work out how sure the other one was.
+    results.set(round, [...(results.get(round) ?? []), { ...tally, sure: tally.count < MIN_SURE ? null : tally.sure }])
   }
   return {
     role: 'teacher',
@@ -140,35 +165,40 @@ async function teacherState(db: D1Database, row: ClassRow): Promise<ClassState> 
     round: row.round,
     firstRound: row.first_round,
     status: row.status,
-    joined: Number(members?.results[0]?.total ?? 0),
-    received: Number(received?.results[0]?.total ?? 0),
+    joined: row.joined,
+    received: row.received,
     results: [...results].map(([round, tallies]): RoundResult => ({ round, tallies })),
   }
 }
 
-async function learnerState(db: D1Database, row: ClassRow, hash: string): Promise<LearnerState> {
-  const member = await db
+/** One statement, for the same reason. Returns null for a key that is not a learner in this class. */
+async function learnerState(db: D1Database, code: string, hash: string, now: number): Promise<LearnerState | null> {
+  const row = await db
     .prepare(
-      `SELECT r.pick, r.confidence, r.reason FROM members m
-       LEFT JOIN responses r ON r.class_code = m.class_code AND r.round = ?3 AND r.member_hash = m.member_hash
-       WHERE m.class_code = ?1 AND m.member_hash = ?2`,
+      `SELECT c.pair, c.round, c.status, r.pick, r.confidence, r.reason
+       FROM classes c JOIN members m ON m.class_code = c.code AND m.member_hash = ?2
+       LEFT JOIN responses r ON r.class_code = c.code AND r.round = c.round AND r.member_hash = m.member_hash
+       WHERE c.code = ?1 AND c.expires_at > ?3`,
     )
-    .bind(row.code, hash, row.round)
-    .first<{ pick: string | null }>()
-  if (!member) throw forbidden()
+    .bind(code, hash, now)
+    .first<Pick<ClassRow, 'pair' | 'round' | 'status'> & Partial<NonNullable<LearnerState['mine']>>>()
+  if (!row) return null
+  const { pick, confidence, reason } = row
   return {
     role: 'learner',
     pair: pairOf(row),
     round: row.round,
     status: row.status,
-    mine: member.pick === null ? null : (member as LearnerState['mine']),
+    mine: pick && confidence && reason ? { pick, confidence, reason } : null,
   }
 }
 
 async function state({ request, db, now }: ClassContext, code: string): Promise<Response> {
   const hash = await keyHash(request)
-  const row = await findClass(db, code, now)
-  return json(row.teacher_hash === hash ? await teacherState(db, row) : await learnerState(db, row, hash))
+  const found = (await learnerState(db, code, hash, now)) ?? (await teacherState(db, code, hash, now))
+  if (found) return json(found)
+  await findClass(db, code, now)
+  throw forbidden()
 }
 
 async function respond({ request, db, now }: ClassContext, code: string): Promise<Response> {
@@ -191,10 +221,18 @@ async function respond({ request, db, now }: ClassContext, code: string): Promis
     .bind(code, hash, body.round, body.pick, body.confidence, body.reason, now, row.pair)
     .run()
   if (meta.changes === 0) {
-    await learnerState(db, row, hash)
+    if (!(await learnerState(db, code, hash, now))) throw forbidden()
     throw moved()
   }
   return json({ saved: true })
+}
+
+/** A lost reply makes a teacher press the button again. That must not look like an error, or do the same thing twice. */
+function alreadyDone(body: RoundBody, { round, firstRound, status, pair }: TeacherState): boolean {
+  if (body.action === 'show') return status === 'shown' && round === body.round
+  if (status !== 'open' || round !== body.round + 1) return false
+  if (body.action === 'pair') return firstRound === round && JSON.stringify(pair) === JSON.stringify(body.pair)
+  return firstRound === body.round
 }
 
 async function round(context: ClassContext, code: string): Promise<Response> {
@@ -222,19 +260,24 @@ async function round(context: ClassContext, code: string): Promise<Response> {
        AND (SELECT COUNT(*) FROM responses WHERE class_code = ?1 AND round = ?3) >= ?4`,
       MIN_RESPONSES,
     )
-    if (!done && row.status === 'open' && row.round === body.round) {
-      throw new Problem(409, 'too_few', `Results can be shown after ${MIN_RESPONSES} learners have answered.`)
-    }
   } else {
     done = await run(`UPDATE classes SET status = 'open', round = round + 1 WHERE ${mine} AND status = 'shown' AND round = first_round`)
   }
-  if (!done) throw moved()
-  return json(await teacherState(db, await findClass(db, code, now)))
+  const latest = await teacherState(db, code, row.teacher_hash, now)
+  if (!latest || latest.role !== 'teacher') throw gone()
+  if (!done && !alreadyDone(body, latest)) {
+    if (body.action === 'show' && latest.status === 'open' && latest.round === body.round) {
+      throw new Problem(409, 'too_few', `Results can be shown after ${MIN_RESPONSES} learners have answered.`)
+    }
+    throw moved()
+  }
+  return json(latest)
 }
 
 async function end(context: ClassContext, code: string): Promise<Response> {
   const row = await requireTeacher(context, code)
   await context.db.prepare('DELETE FROM classes WHERE code = ?1 AND teacher_hash = ?2').bind(code, row.teacher_hash).run()
+  await sweep(context.db, context.now)
   return json({ ended: true })
 }
 

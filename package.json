@@ -48,6 +48,7 @@
     "test:live": "node scripts/test-live.mjs",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "deploy": "node scripts/deploy.mjs",
-    "eval:score": "node eval/score.mjs"
+    "eval:score": "node eval/score.mjs",
+    "eval:holdout": "esbuild scripts/holdout.mts --bundle --platform=node --format=esm --outfile=node_modules/.cache/holdout.mjs --log-level=error && node node_modules/.cache/holdout.mjs"
   }
 }

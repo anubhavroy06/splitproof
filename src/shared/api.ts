@@ -1,6 +1,7 @@
 import type { Comparison, Fraction } from '../domain/fractions'
 import type { Confidence } from '../domain/lesson'
 import type { ReasonId } from '../domain/scoring'
+import type { Claim } from './arithmetic'
 
 /** Shapes shared by the browser and the server. The server parses everything it receives with these. */
 
@@ -22,7 +23,13 @@ export const CODE_LENGTH = 6
 export const CODE_ALPHABET = 'CDFGHJKMNPQRTVWXY34679'
 export const MIN_RESPONSES = 5
 export const MAX_MEMBERS = 60
-export const POLL_SECONDS = 5
+/** Below this many learners in one group, how sure they were is left out. */
+export const MIN_SURE = 3
+/** Seconds between reads. Only a teacher waiting for votes needs quick news. */
+export const POLL_SECONDS = { counting: 5, showing: 20, learner: 12 } as const
+
+/** Rises with every change a teacher makes, so an older reply can be told apart from a newer one. */
+export const revisionOf = ({ round, status }: { readonly round: number; readonly status: ClassStatus }): number => round * 2 + (status === 'shown' ? 1 : 0)
 
 export type ClassStatus = 'open' | 'shown'
 
@@ -40,14 +47,25 @@ export type RoundBody =
   | { readonly action: 'pair'; readonly round: number; readonly pair: Pair }
 
 export const REASON_LIMIT = 280
+/** The only tasks whose words the server accepts. Each one comes after its answers are locked. */
+export const REASON_TASKS = { t2: [{ n: 5, d: 8 }, { n: 4, d: 7 }] } as const satisfies Record<string, Pair>
+export type ReasonTask = keyof typeof REASON_TASKS
 export interface ReasonBody {
-  readonly pair: Pair
+  readonly version: 2
+  readonly task: ReasonTask
   readonly text: string
 }
-/** What the server returns. It holds a label from a fixed list, never text from a model. */
+export const FEEDBACK_IDS = [
+  'claim', 'instruction', 'answer_only', 'quoted',
+  'half', 'same_pieces', 'missing_size', 'whole_number', 'missing_count', 'piece_size_only', 'none', 'ask_size', 'unsure',
+] as const
+export type FeedbackId = (typeof FEEDBACK_IDS)[number]
+/** Names one reviewed message. It never holds text from a model. */
 export interface ReasonReply {
-  readonly feedback: 'step' | 'valid' | 'whole_number' | 'gap' | 'denominator_only' | 'no_reason' | 'unsure'
-  readonly step: string | null
+  readonly version: 2
+  readonly source: 'code' | 'model'
+  readonly feedback: FeedbackId
+  readonly claim: Claim | null
 }
 
 export interface Created {
@@ -58,8 +76,8 @@ export interface Tally {
   readonly pick: Comparison
   readonly reason: ReasonId
   readonly count: number
-  /** How many of these learners said they were sure. */
-  readonly sure: number
+  /** How many of these learners said they were sure, or null when the group is too small to say. */
+  readonly sure: number | null
 }
 export interface RoundResult {
   readonly round: number
@@ -127,11 +145,17 @@ export function parseCreate(value: unknown): CreateBody | null {
 }
 
 export function parseReason(value: unknown): ReasonBody | null {
-  const input = exact(value, ['pair', 'text'])
-  const pair = input && parsePair(input.pair)
-  if (!input || !pair || typeof input.text !== 'string') return null
-  const text = input.text.trim()
-  return text && input.text.length <= REASON_LIMIT ? { pair, text } : null
+  const input = exact(value, ['version', 'task', 'text'])
+  if (!input || input.version !== 2 || typeof input.task !== 'string' || typeof input.text !== 'string') return null
+  if (!Object.hasOwn(REASON_TASKS, input.task) || !input.text.trim() || input.text.length > REASON_LIMIT) return null
+  return { version: 2, task: input.task as ReasonTask, text: input.text }
+}
+
+/** The browser checks a reply as strictly as the server checks a request. */
+export function parseReasonReply(value: unknown): Pick<ReasonReply, 'source' | 'feedback'> | null {
+  const input = exact(value, ['version', 'source', 'feedback', 'claim'])
+  if (!input || input.version !== 2 || (input.source !== 'code' && input.source !== 'model')) return null
+  return FEEDBACK_IDS.includes(input.feedback as FeedbackId) ? { source: input.source, feedback: input.feedback as FeedbackId } : null
 }
 
 /** The reason is checked separately, because the allowed list depends on the pair. */

@@ -25,6 +25,16 @@ export type NameCheck =
   | { readonly kind: 'rule'; readonly test: number }
   | { readonly kind: 'test' }
 
+export interface Suggestion {
+  readonly pair: Pair
+  /** Two suspects that would answer this pair differently. */
+  readonly between: readonly [RuleId, RuleId]
+}
+/** Hints build up: first the two rules to separate, then a pair that does it. */
+export interface Hint extends Suggestion {
+  readonly level: 1 | 2
+}
+
 export interface Mystery {
   readonly secret: RuleId
   readonly draft: Pair
@@ -32,6 +42,8 @@ export interface Mystery {
   readonly marks: readonly RuleId[]
   readonly markCheck: MarkCheck | null
   readonly nameCheck: NameCheck | null
+  readonly hint: Hint | null
+  readonly hints: number
   readonly solved: boolean
 }
 
@@ -39,6 +51,7 @@ export type MysteryAction =
   | { type: 'draft'; pair: Pair }
   | { type: 'ask' }
   | { type: 'guide' }
+  | { type: 'hint' }
   | { type: 'mark'; rule: RuleId }
   | { type: 'check' }
   | { type: 'name'; rule: RuleId; test: number }
@@ -59,6 +72,38 @@ export function settledAt(tests: readonly MysteryTest[]): number {
   return tests.findIndex((_, i) => suspects(tests.slice(0, i + 1)).length === 1)
 }
 
+const PAIRS: readonly Pair[] = (() => {
+  const all = Array.from({ length: 11 }, (_, i) => i + 2).flatMap((d) => Array.from({ length: d - 1 }, (_, i) => ({ n: i + 1, d })))
+  // Smaller numbers first, so equally useful pairs come out in a friendly order.
+  return all.flatMap((a) => all.map((b): Pair => [a, b])).sort((x, y) => x[0].d + x[1].d - y[0].d - y[1].d)
+})()
+
+/**
+ * The pair that splits the remaining suspects best: the smallest group in the worst case, then the most groups.
+ * It looks at the suspects and never at the secret, so a suggestion cannot give the rule away.
+ */
+export function suggest(tests: readonly MysteryTest[]): Suggestion | null {
+  const left = suspects(tests)
+  if (left.length < 2) return null
+  const same = (a: Pair, b: Pair) => a.every((value, i) => value.n === b[i]?.n && value.d === b[i]?.d)
+  let best: { pair: Pair; worst: number; groups: number } | null = null
+  for (const pair of PAIRS) {
+    if (tests.some((test) => same(test.pair, pair))) continue
+    const sizes = new Map<Answer, number>()
+    for (const rule of left) {
+      const answer = applyRule(rule, ...pair)
+      sizes.set(answer, (sizes.get(answer) ?? 0) + 1)
+    }
+    const worst = Math.max(...sizes.values())
+    if (!best || worst < best.worst || (worst === best.worst && sizes.size > best.groups)) best = { pair, worst, groups: sizes.size }
+  }
+  if (!best || best.groups < 2) return null
+  const { pair } = best
+  const first = left[0] as RuleId
+  const other = left.find((rule) => applyRule(rule, ...pair) !== applyRule(first, ...pair)) as RuleId
+  return { pair, between: [first, other] }
+}
+
 /** `random` returns a value from 0 up to, but not including, 1. */
 export function chooseSecret(random: () => number, previous?: RuleId): RuleId {
   const pool = RULE_IDS.filter((rule) => rule !== previous)
@@ -73,6 +118,8 @@ export function createMystery(secret: RuleId): Mystery {
     marks: [],
     markCheck: null,
     nameCheck: null,
+    hint: null,
+    hints: 0,
     solved: false,
   }
 }
@@ -102,7 +149,7 @@ export function reduceMystery(state: Mystery, action: MysteryAction): Mystery {
     case 'draft':
       return { ...state, draft: action.pair }
     case 'ask':
-      return { ...state, tests: [...state.tests, run(state.draft, false)], markCheck: null, nameCheck: null }
+      return { ...state, tests: [...state.tests, run(state.draft, false)], markCheck: null, nameCheck: null, hint: null }
     case 'guide':
       if (state.tests.some(({ guided }) => guided)) return state
       return {
@@ -110,7 +157,13 @@ export function reduceMystery(state: Mystery, action: MysteryAction): Mystery {
         tests: [...state.tests, ...GUIDED_PAIRS.map((pair) => run(pair, true))],
         markCheck: null,
         nameCheck: null,
+        hint: null,
       }
+    case 'hint': {
+      if (state.hint) return state.hint.level === 2 ? state : { ...state, hint: { ...state.hint, level: 2 }, hints: state.hints + 1 }
+      const next = suggest(state.tests)
+      return next ? { ...state, hint: { ...next, level: 1 }, hints: state.hints + 1 } : state
+    }
     case 'mark': {
       const marks = state.marks.includes(action.rule)
         ? state.marks.filter((rule) => rule !== action.rule)

@@ -9,6 +9,7 @@ import { Guide } from './ui/Guide'
 import { Rules } from './ui/Rules'
 import { Mystery } from './ui/Mystery'
 import { Later } from './ui/Later'
+import { Practice } from './ui/Practice'
 import { MakeChallenge, TakeChallenge } from './ui/Challenge'
 import { ReadAloud } from './ui/ReadAloud'
 import { parseChallenge } from './domain/challenge'
@@ -17,7 +18,7 @@ import { chooseSecret, createMystery, reduceMystery } from './domain/mystery'
 import { randomUnit } from './ui/random'
 import { CommitButton } from './ui/controls'
 
-type Route = Phase | 'rules' | 'mystery' | 'class' | 'join' | 'sample' | 'challenge' | 'guide' | 'unknown'
+type Route = Phase | 'rules' | 'practice' | 'mystery' | 'class' | 'join' | 'sample' | 'challenge' | 'guide' | 'unknown'
 
 const STEPS: readonly { phase: Phase; label: string }[] = [
   { phase: 'demo', label: 'Puzzle' },
@@ -37,6 +38,7 @@ const TITLES: Readonly<Record<Route, string>> = {
   'lab-c': 'Test Sam’s rule',
   'lab-d': 'Test Ravi’s rule',
   rules: 'Three rules to break',
+  practice: 'Fresh pairs',
   mystery: 'Mystery Player',
   class: 'Class',
   join: 'Join a class',
@@ -53,7 +55,7 @@ export function joinCode(hash: string): string {
 }
 
 const loadClass = () => import('./class/ClassPage').then(({ ClassPage }) => ClassPage)
-const OUTSIDE: readonly Route[] = ['rules', 'mystery', 'class', 'join', 'sample', 'challenge', 'guide', 'unknown']
+const OUTSIDE: readonly Route[] = ['rules', 'practice', 'mystery', 'class', 'join', 'sample', 'challenge', 'guide', 'unknown']
 const CLASS_ROUTES: readonly Route[] = ['class', 'join', 'sample']
 
 export function parseRoute(hash: string): Route {
@@ -107,7 +109,7 @@ export function App() {
 
   const challenge = parseChallenge(hash)
   const inLesson = !OUTSIDE.includes(route)
-  const inLearn = inLesson || route === 'rules' || route === 'challenge'
+  const inLearn = inLesson || route === 'rules' || route === 'practice' || route === 'challenge'
   const locked = inLesson && !canEnter(run, route as Phase)
   const started = run.events.length > 0
   const active = currentPhase(run)
@@ -223,6 +225,8 @@ export function App() {
           <Lab key="D" lab="D" {...props} />
         ) : route === 'rules' ? (
           <Rules {...props} />
+        ) : route === 'practice' ? (
+          <Practice key={generation} {...props} />
         ) : route === 'mystery' ? (
           <Mystery state={mystery} dispatch={play} />
         ) : route === 'challenge' ? (

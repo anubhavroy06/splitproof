@@ -120,7 +120,7 @@ describe('a class', () => {
 
     const shown = (await move(code, key, { action: 'show', round: 1 })).body
     expect(shown.results).toEqual([
-      { round: 1, tallies: [{ pick: 'left', reason: 'digits', count: 1, sure: 0 }, { pick: 'left', reason: 'units', count: 4, sure: 4 }] },
+      { round: 1, tallies: [{ pick: 'left', reason: 'digits', count: 1, sure: null }, { pick: 'left', reason: 'units', count: 4, sure: 4 }] },
     ])
     expect((await send(code, learners[5] as string)).body).toMatchObject({ error: { code: 'moved_on' } })
     expect(await learner(code, learners[0] as string)).toEqual({
@@ -145,12 +145,40 @@ describe('a class', () => {
     const { code, key, learners } = await fullClass(5)
     for (const member of learners) await send(code, member)
     const results = await Promise.all([1, 2, 3].map(() => move(code, key, { action: 'show', round: 1 })))
-    expect(results.map(({ status }) => status).sort()).toEqual([200, 409, 409])
+    expect(results.map(({ status }) => status).sort()).toEqual([200, 200, 200])
     const twice = await Promise.all([1, 2].map(() => move(code, key, { action: 'again', round: 1 })))
-    expect(twice.map(({ status }) => status).sort()).toEqual([200, 409])
+    expect(twice.map(({ status }) => status).sort()).toEqual([200, 200])
     expect((await teacher(code, key)).round).toBe(2)
     expect((await move(code, key, { action: 'pair', round: 1, pair: PAIR })).status).toBe(409)
     expect((await teacher(code, key)).results).toHaveLength(1)
+  })
+
+  test('every read shows one moment, even while the class is moving', async () => {
+    const { code, key, learners } = await fullClass(6)
+    for (const member of learners) await send(code, member)
+    const reads: Promise<TeacherState>[] = []
+    const watch = () => void reads.push(teacher(code, key), teacher(code, key), teacher(code, key))
+    watch()
+    const steps = [
+      move(code, key, { action: 'show', round: 1 }).then(() => move(code, key, { action: 'again', round: 1 })),
+      ...learners.map((member) => send(code, member, { round: 2 })),
+    ]
+    watch()
+    await Promise.all(steps)
+    watch()
+    for (const { round, status, received, results } of await Promise.all(reads)) {
+      expect(results.map((result) => result.round)).toEqual(round === 1 && status === 'open' ? [] : [1])
+      if (round === 1) expect(received).toBe(6)
+      for (const { tallies } of results) expect(tallies.reduce((sum, { count }) => sum + count, 0)).toBe(6)
+    }
+  })
+
+  test('starting the same new pair twice starts one vote', async () => {
+    const { code, key } = await fullClass(1)
+    const pair = [{ n: 1, d: 2 }, { n: 2, d: 3 }] as const
+    const both = await Promise.all([1, 2].map(() => move(code, key, { action: 'pair', round: 1, pair })))
+    expect(both.map(({ status, body }) => [status, body.round])).toEqual([[200, 2], [200, 2]])
+    expect((await move(code, key, { action: 'pair', round: 1, pair: PAIR })).status).toBe(409)
   })
 
   test('one browser has one response per round, and can change it until results show', async () => {
@@ -187,6 +215,17 @@ describe('a class', () => {
     expect((await teacher(code, key)).joined).toBe(60)
   }, 20_000)
 })
+
+test('five full classes at once keep all 300 votes in the right room', async () => {
+  const rooms = await Promise.all(Array.from({ length: 5 }, () => open()))
+  await Promise.all(rooms.map(async ({ code, key }, room) => {
+    const guests = await Promise.all(Array.from({ length: 60 }, async (_, i) =>
+      (await api<Created>('POST', `class/${code}/join`, { body: {}, ip: `198.51.${room}.${i}` })).body.key))
+    await Promise.all(guests.map((guest, i) => send(code, guest, { reason: i < 10 + room ? 'digits' : 'units' })))
+    const { results } = (await move(code, key, { action: 'show', round: 1 })).body
+    expect(results[0]?.tallies.map(({ reason, count }) => [reason, count])).toEqual([['digits', 10 + room], ['units', 50 - room]])
+  }))
+}, 60_000)
 
 describe('isolation and expiry', () => {
   test('one class cannot read or change another, and learners cannot act as teachers', async () => {

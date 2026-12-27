@@ -1,7 +1,8 @@
-// One invented class of 30 that joins and votes twice, then is deleted.
-// Usage: node scripts/load-test.mjs https://<preview>.splitproof.pages.dev
+// Invented classes that join and vote twice at the same time, then are deleted.
+// Usage: node scripts/load-test.mjs http://127.0.0.1:4173 [learners per class] [classes]
 const origin = new URL(process.argv[2] ?? '').origin
-const SIZE = 30
+const SIZE = Number(process.argv[3] ?? 30)
+const ROOMS = Number(process.argv[4] ?? 1)
 const times = { join: [], state: [], response: [], teacher: [] }
 let errors = 0
 
@@ -26,6 +27,7 @@ async function call(kind, method, path, key, body) {
 }
 
 const pair = [{ n: 5, d: 8 }, { n: 4, d: 7 }]
+async function room() {
 const { code, key } = await call('teacher', 'POST', 'class', undefined, { pair })
 try {
   const learners = await Promise.all(Array.from({ length: SIZE }, () => call('join', 'POST', `class/${code}/join`, undefined, {})))
@@ -46,6 +48,8 @@ try {
 } finally {
   await call('teacher', 'DELETE', `class/${code}`, key)
 }
+}
+await Promise.all(Array.from({ length: ROOMS }, room))
 for (const [kind, values] of Object.entries(times)) {
   const sorted = values.sort((a, b) => a - b)
   const at = (share) => Math.round(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))])

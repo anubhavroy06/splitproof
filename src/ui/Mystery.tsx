@@ -81,7 +81,8 @@ function Solved({ state, dispatch }: { state: MysteryState; dispatch: (action: M
       </p>
       <p>
         You used {plural(tests.length, 'test')}
-        {guided > 0 && `, including ${guided} from the guided solution`}.{' '}
+        {guided > 0 && `, including ${guided} from the guided solution`}
+        {state.hints > 0 && ` and opened ${plural(state.hints, 'hint')}`}.{' '}
         {best === settled ? (
           <>
             Test {settled + 1}, <MathText>{pair(settled)}</MathText>, was the most useful. It ruled out {removed[settled]} and
@@ -103,6 +104,31 @@ function Solved({ state, dispatch }: { state: MysteryState; dispatch: (action: M
         Play again
       </CommitButton>
     </>
+  )
+}
+
+function TestHint({ hint, dispatch }: { hint: MysteryState['hint']; dispatch: (action: MysteryAction) => void }) {
+  return (
+    <div className="test-hint">
+      <div role="status">
+        {hint && (
+          <p>
+            Your tests can’t yet tell “{SUSPECTS[hint.between[0]].name}” from “{SUSPECTS[hint.between[1]].name}”. What pair would they answer
+            differently?
+          </p>
+        )}
+        {hint?.level === 2 && (
+          <p>
+            One pair that separates them: <MathText>{pairText(hint.pair)}</MathText>. What would each rule say?
+          </p>
+        )}
+      </div>
+      {hint?.level !== 2 && (
+        <CommitButton className="link-button" onClick={() => dispatch({ type: 'hint' })}>
+          {hint ? 'Show me a pair' : 'Hint: what to test next'}
+        </CommitButton>
+      )}
+    </div>
   )
 }
 
@@ -216,6 +242,7 @@ export function Mystery({ state, dispatch }: { state: MysteryState; dispatch: (a
           ) : (
             <p className="waiting">Choose four numbers, then ask. You can run as many tests as you like.</p>
           )}
+          {tests.length > 0 && left > 1 && <TestHint hint={state.hint} dispatch={dispatch} />}
         </section>
 
         <form

@@ -1,11 +1,11 @@
 import type { D1Database } from '@cloudflare/workers-types'
-import { parseReason, type ReasonReply } from '../src/shared/api'
-import { checkArithmetic } from '../src/shared/arithmetic'
-import { findPrivate } from '../src/shared/private'
+import { REASON_TASKS, parseReason, type ReasonReply } from '../src/shared/api'
+import { routeWords } from '../src/shared/route'
+import { isStopped, reserve, settle, stopForToday, worstCase } from './budget'
 import type { DecisionModel } from './env'
 import { Problem, json, readBody } from './http'
-import { MODELS, decide, needsSecond, read, request as ask, type Reading, type Step } from './judge'
-import { LIMITS, take, takeOrRefuse, visitor } from './limits'
+import { MODELS, decide, read, request as ask, weigh, type Reading, type Step } from './judge'
+import { LIMITS, takeOrRefuse, visitor } from './limits'
 
 export const TIME_LIMIT = 4000
 
@@ -15,16 +15,41 @@ interface Context {
   readonly ai: DecisionModel
   readonly secret: string
   readonly now: number
+  readonly gateway?: string
   readonly timeLimit?: number
 }
 
+type Failure = 'busy' | 'malformed' | 'late' | 'spent' | 'refused'
+type Attempt = { readonly reading: Reading } | { readonly failure: Failure }
+
 const resting = () => new Problem(503, 'resting', 'Reasoning feedback is resting. The lesson still works.')
-const reply = (feedback: ReasonReply['feedback'], step: string | null = null) => json({ feedback, step } satisfies ReasonReply)
+const reply = (body: Omit<ReasonReply, 'version'>) => json({ version: 2, ...body } satisfies ReasonReply)
+
+/** Sorts a provider error by its documented code or status. Its message is never shown or logged. */
+export function classify(error: unknown): Failure {
+  const { message = '', status } = (typeof error === 'object' && error !== null ? error : {}) as { message?: unknown; status?: unknown }
+  const code = /\b(\d{4})\b/.exec(String(message))?.[1] ?? ''
+  if (code === '3036') return 'spent'
+  if (code === '3040') return 'busy'
+  if (code === '3007' || code === '3008') return 'late'
+  if (code) return 'refused'
+  if (status === 429 || (typeof status === 'number' && status >= 500)) return 'busy'
+  return typeof status === 'number' ? 'refused' : 'busy'
+}
+
+/** Only `[a-z0-9-]` names, so a setting can never become an address. */
+const gatewayOptions = (id: string | undefined) => (id && /^[a-z0-9-]{1,64}$/.test(id) ? { gateway: { id, skipCache: true, collectLog: false } } : {})
 
 /** The learner's words are used once and never stored or logged, whether this works or fails. */
-export async function handleReason({ request, db, ai, secret, now, timeLimit = TIME_LIMIT }: Context): Promise<Response> {
-  const { pair, text } = await readBody(request, parseReason)
-  if (findPrivate(text)) throw new Problem(400, 'private', 'Take out contact details before you check this.')
+export async function handleReason({ request, db, ai, secret, now, gateway, timeLimit = TIME_LIMIT }: Context): Promise<Response> {
+  const signal = AbortSignal.timeout(timeLimit)
+  const { task, text } = await readBody(request, parseReason)
+  const pair = REASON_TASKS[task]
+  const route = routeWords(text, pair)
+  if (route.kind === 'block') throw new Problem(400, route.code === 'private' ? 'private' : 'bad_request', 'Take out personal details before you check this.')
+  if (route.kind === 'local') return reply({ source: 'code', feedback: 'claim', claim: route.claim })
+  if (route.kind === 'clarify') return reply({ source: 'code', feedback: route.code, claim: null })
+
   const who = await visitor(request, secret, now)
   await takeOrRefuse(
     db,
@@ -34,25 +59,39 @@ export async function handleReason({ request, db, ai, secret, now, timeLimit = T
     ],
     now,
   )
-  const { wrong } = checkArithmetic(text, pair)
-  if (wrong) return reply('step', wrong)
-  if (!(await take(db, { bucket: 'ai:first', limit: LIMITS.flashPerDay, period: 'day' }, now))) throw resting()
+  if (await isStopped(db, now)) throw resting()
 
-  const signal = AbortSignal.timeout(timeLimit)
-  const late = new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(resting()), { once: true }))
-  const label = `${pair[0].n}/${pair[0].d} and ${pair[1].n}/${pair[1].d}`
-  const run = async (step: Step): Promise<Reading | null> => {
-    try {
-      return read(await Promise.race([ai.run(MODELS[step], ask(step, label, text), { signal }), late]))
-    } catch {
-      return null
+  const late = new Promise<Attempt>((resolve) => signal.addEventListener('abort', () => resolve({ failure: 'late' }), { once: true }))
+  const run = async (step: Step): Promise<Attempt> => {
+    if (signal.aborted) return { failure: 'late' }
+    const body = ask(step, { pair, text: text.trim() })
+    const reserved = worstCase(step, body)
+    if (!(await reserve(db, reserved, now))) return { failure: 'spent' }
+    const call = async (): Promise<Attempt> => {
+      try {
+        const reading = read(await ai.run(MODELS[step], body, { signal, ...gatewayOptions(gateway) }))
+        if (!reading) return { failure: 'malformed' }
+        await settle(db, step, reserved, reading.tokens, now)
+        return { reading }
+      } catch (error) {
+        const failure = signal.aborted ? 'late' : classify(error)
+        if (failure === 'spent') await stopForToday(db, now)
+        return { failure }
+      }
     }
+    return Promise.race([call(), late])
   }
+
+  // Two calls at most, whatever happens. A model that refuses, or an account that is out of allowance, is never worked around.
   const first = await run('first')
-  if (!first) throw resting()
-  let second: Reading | null = null
-  if (needsSecond(first) && (await take(db, { bucket: 'ai:second', limit: LIMITS.secondPerDay, period: 'day' }, now))) {
-    second = await run('second')
+  if ('failure' in first) {
+    if (first.failure !== 'busy' && first.failure !== 'malformed') throw resting()
+    const other = await run('second')
+    if ('failure' in other) throw resting()
+    const { judgement, open } = weigh(other.reading)
+    return reply({ source: 'model', feedback: open ? 'unsure' : judgement, claim: null })
   }
-  return reply(decide(first, second) ?? 'unsure')
+  if (!weigh(first.reading).open) return reply({ source: 'model', feedback: decide(first.reading, null), claim: null })
+  const second = await run('second')
+  return reply({ source: 'model', feedback: decide(first.reading, 'reading' in second ? second.reading : null), claim: null })
 }

@@ -1,13 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { joinCode, parseRoute } from '../src/App'
 import { ClassPage, SampleBoard } from '../src/class/ClassPage'
-import { nextDelay } from '../src/class/useClass'
+import { nextDelay, pollSeconds, useClass } from '../src/class/useClass'
 import { classReasons, discussion, keySplit, presetFor, summarize } from '../src/content/class'
 import { SAMPLE_PAIR, SAMPLE_ROUNDS } from '../src/content/sample'
 import { TRANSFER_ITEMS } from '../src/content/lesson'
-import type { Pair, RoundResult } from '../src/shared/api'
+import type { LearnerState, Pair, RoundResult, TeacherState } from '../src/shared/api'
 
 afterEach(() => {
   sessionStorage.clear()
@@ -70,8 +70,52 @@ test('join links are read strictly', () => {
 })
 
 test('checks slow down after errors and respect the server', () => {
-  expect([0, 1, 2, 3, 4, 9].map((failures) => nextDelay(failures, 0))).toEqual([5, 10, 20, 40, 60, 60])
-  expect(nextDelay(1, 45)).toBe(45)
+  expect([0, 1, 2, 3, 4, 9].map((failures) => nextDelay(5, failures, 0, 0))).toEqual([5, 10, 20, 40, 60, 60])
+  expect(nextDelay(5, 1, 45, 0)).toBe(45)
+  expect([nextDelay(12, 0, 0, 0), nextDelay(12, 0, 0, 1)]).toEqual([12, 15])
+})
+
+const learnerAt = (round: number, status: 'open' | 'shown' = 'open'): LearnerState => ({ role: 'learner', pair: [{ n: 5, d: 8 }, { n: 4, d: 7 }], round, status, mine: null })
+const teacherAt = (status: 'open' | 'shown'): TeacherState => ({ role: 'teacher', pair: learnerAt(1).pair, round: 1, firstRound: 1, status, joined: 5, received: 5, results: [] })
+
+test('each screen asks only as often as it needs to', () => {
+  expect([null, teacherAt('open'), teacherAt('shown'), learnerAt(1), learnerAt(1, 'shown')].map((state) => pollSeconds(state))).toEqual([5, 5, 20, 12, 12])
+  expect(pollSeconds(teacherAt('open'), true)).toBe(60)
+})
+
+test('an older reply never replaces a newer screen, and a hidden tab stops asking', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const replies = [learnerAt(2), learnerAt(1, 'shown'), learnerAt(2, 'shown')]
+  const fetcher = vi.fn(async () => Response.json(replies.shift() ?? learnerAt(3)))
+  vi.stubGlobal('fetch', fetcher)
+  const session = { role: 'learner', code: 'CDF346', key: 'k' } as const
+  const { result, unmount } = renderHook(() => useClass<LearnerState>(session, true))
+  await waitFor(() => expect(result.current.state?.round).toBe(2))
+  await act(() => vi.advanceTimersByTimeAsync(15_100))
+  expect(fetcher).toHaveBeenCalledTimes(2)
+  expect(result.current.state).toMatchObject({ round: 2, status: 'open' })
+  await act(() => vi.advanceTimersByTimeAsync(15_100))
+  expect(result.current.state).toMatchObject({ round: 2, status: 'shown' })
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  const before = fetcher.mock.calls.length
+  await act(() => vi.advanceTimersByTimeAsync(120_000))
+  expect(fetcher).toHaveBeenCalledTimes(before)
+  hidden.mockReturnValue(false)
+  await act(async () => void document.dispatchEvent(new Event('visibilitychange')))
+  await waitFor(() => expect(result.current.state?.round).toBe(3))
+  unmount()
+  const last = fetcher.mock.calls.length
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect(fetcher).toHaveBeenCalledTimes(last)
+  hidden.mockRestore()
+  vi.useRealTimers()
+})
+
+test('one half is not credited on a pair it cannot settle', () => {
+  const kind = (pair: Pair) => classReasons(pair).find(({ id }) => id === 'half')?.kind
+  expect(kind([{ n: 3, d: 4 }, { n: 5, d: 6 }])).toBe('partial')
+  expect(kind([{ n: 1, d: 3 }, { n: 5, d: 6 }])).toBe('works')
+  expect(discussion([{ n: 3, d: 4 }, { n: 5, d: 6 }], { round: 1, tallies: [{ pick: 'right', reason: 'half', count: 5, sure: 2 }] })).toMatch(/same side/)
 })
 
 test('a class that cannot start explains why and keeps the sample open', async () => {

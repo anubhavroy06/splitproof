@@ -32,7 +32,7 @@ interface Options {
   ip?: string
 }
 
-export function createClient(env: Env, clock: { now: number }) {
+export function createClient(env: Env, clock: { now: number }, approved = false) {
   return async <T = Record<string, unknown>>(method: string, path: string, options: Options = {}): Promise<Reply<T>> => {
     const { key, body, raw, ip = '203.0.113.7', headers = {} } = options
     const content = raw ?? (body === undefined ? undefined : JSON.stringify(body))
@@ -50,6 +50,7 @@ export function createClient(env: Env, clock: { now: number }) {
       }),
       env,
       clock.now,
+      approved,
     )
     return { status: response.status, body: (await response.json()) as T, headers: response.headers }
   }

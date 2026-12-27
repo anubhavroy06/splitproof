@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { checkArithmetic } from '../src/shared/arithmetic'
+import { checkClaims, firstProblem } from '../src/shared/arithmetic'
 import { applyRule, type Fraction, type RuleId } from '../src/domain/fractions'
 
 const read = (name: string) => readFileSync(`public/${name}.html`, 'utf8')
@@ -48,7 +48,7 @@ describe('teacher materials', () => {
 
   it('contains no false number step, and the plan lasts 20 minutes', () => {
     for (const name of ['teacher', 'rule-guide', 'follow-up']) {
-      for (const cell of read(name).replace(/<[^>]+>/g, '\n').split('\n')) expect(checkArithmetic(cell, pairOf('1/2 1/3')).wrong, cell).toBeNull()
+      for (const cell of read(name).replace(/<[^>]+>/g, '\n').split('\n')) expect(firstProblem(checkClaims(cell, pairOf('98/99 99/100'))), cell).toBeNull()
       expect(read(name)).not.toMatch(/obviously|simply|\beasy\b/i)
     }
     const minutes = [...read('teacher').matchAll(/data-minutes="(\d+)"/g)].map((match) => Number(match[1]))

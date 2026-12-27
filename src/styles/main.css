@@ -157,10 +157,12 @@ h1:focus, h2:focus, main:focus, div:focus, fieldset:focus { outline: none; }
 .bar { width: 100%; height: 2.25rem; }
 .bar rect { stroke: var(--ink); stroke-width: 2; }
 .bar-works { fill: #2f5d3a; }
+.bar-partial { fill: #a9c2a4; }
 .bar-faulty { fill: #f0b48f; }
 .bar-unsure { fill: var(--sheet); }
 .swatch { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.35rem; border: 2px solid var(--ink); }
 .swatch-works { background: #2f5d3a; }
+.swatch-partial { background: #a9c2a4; }
 .swatch-faulty { background: #f0b48f; }
 .discuss { border-left: 4px solid var(--ink); padding-left: 1rem; display: grid; gap: 0.5rem; }
 .sample-flag { justify-self: start; border: 2px solid var(--action-dark); border-radius: 6px; padding: 0.4rem 0.8rem; font-weight: 700; color: var(--action-dark); }
@@ -299,6 +301,14 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   .report-section p, .report-section li, .report-section figcaption, .report-section blockquote { line-height: 1.4; }
 }
 
+.prove-it { display: grid; gap: 0.9rem; justify-items: start; margin-block: 0.75rem; padding: 0.9rem; border: 1px solid var(--ink); background: var(--sheet); }
+.prove-it > *, .proof-steps > * { margin: 0; }
+.proof-steps { display: grid; gap: 0.7rem; }
+.proof-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.proof-number { width: 4.5rem; min-height: 2.75rem; padding: 0.3rem 0.5rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--sheet); color: var(--ink); font: inherit; text-align: center; }
+.proof-done { border-color: #2f5d3a; }
+.test-hint { display: grid; gap: 0.5rem; justify-items: start; margin-block: 0.75rem; }
+.test-hint p { margin: 0 0 0.5rem; }
 .check-reasoning { display: grid; gap: 0.6rem; justify-items: start; margin-block: 0.75rem; padding: 0.9rem; border: 1px solid var(--ink); }
 .check-reasoning textarea { width: 100%; }
 .check-reasoning > * { margin: 0; }

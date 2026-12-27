@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
-import { computeBuildId } from './scripts/build-id.mjs'
+import { computeBuildId, releaseManifest } from './scripts/build-id.mjs'
 
 const buildId = computeBuildId()
 
@@ -11,6 +11,7 @@ export default defineConfig({
       name: 'version-file',
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ project: 'splitproof', buildId })}\n` })
+        this.emitFile({ type: 'asset', fileName: 'release.json', source: `${JSON.stringify(releaseManifest(), null, 2)}\n` })
       },
     },
   ],
