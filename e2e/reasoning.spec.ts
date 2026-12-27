@@ -63,6 +63,7 @@ test.describe('explanation check', () => {
     await card.getByRole('textbox', { name: 'New top number for 5/8' }).fill('35')
     await card.getByRole('button', { name: 'Check my proof' }).click()
     await expect(card.getByText(/That proves it/)).toBeVisible()
+    await expectNoOverflow(page)
     await button(page, 'See my evidence').click()
     await expect(page.getByText('3 of 3').first()).toBeVisible()
     await button(page, 'Practice fresh pairs').click()

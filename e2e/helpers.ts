@@ -107,4 +107,12 @@ export async function expectAccessible(page: Page) {
 export async function expectNoOverflow(page: Page) {
   const excess = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(excess).toBeLessThanOrEqual(0)
+  // A sentence laid out as a grid puts each fraction on its own line.
+  const broken = await page.locator('main p:visible').evaluateAll((items) =>
+    items
+      .filter((item) => getComputedStyle(item).display === 'grid' && item.childElementCount > 0)
+      .filter((item) => [...item.childNodes].some((node) => node.nodeType === 3 && node.nodeValue?.trim()))
+      .map((item) => item.outerHTML),
+  )
+  expect(broken).toEqual([])
 }
