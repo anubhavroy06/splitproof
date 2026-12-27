@@ -39,6 +39,17 @@ export type RoundBody =
   | { readonly action: 'show' | 'again'; readonly round: number }
   | { readonly action: 'pair'; readonly round: number; readonly pair: Pair }
 
+export const REASON_LIMIT = 280
+export interface ReasonBody {
+  readonly pair: Pair
+  readonly text: string
+}
+/** What the server returns. It holds a label from a fixed list, never text from a model. */
+export interface ReasonReply {
+  readonly feedback: 'step' | 'valid' | 'whole_number' | 'gap' | 'denominator_only' | 'no_reason' | 'unsure'
+  readonly step: string | null
+}
+
 export interface Created {
   readonly code: string
   readonly key: string
@@ -113,6 +124,14 @@ export function parseCreate(value: unknown): CreateBody | null {
   const input = exact(value, ['pair'])
   const pair = input && parsePair(input.pair)
   return pair ? { pair } : null
+}
+
+export function parseReason(value: unknown): ReasonBody | null {
+  const input = exact(value, ['pair', 'text'])
+  const pair = input && parsePair(input.pair)
+  if (!input || !pair || typeof input.text !== 'string') return null
+  const text = input.text.trim()
+  return text && input.text.length <= REASON_LIMIT ? { pair, text } : null
 }
 
 /** The reason is checked separately, because the allowed list depends on the pair. */

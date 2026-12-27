@@ -62,7 +62,7 @@ These sources informed the design. They did not test SplitProof.
 
 ## AI disclosure
 
-An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The running app uses no AI.
+An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The app also contains optional AI feedback on written reasons. It failed its accuracy gate, so it is switched off and the running app uses no AI. See [the results](docs/evaluation.md#ai-labels-tested-failed-switched-off).
 
 ## License
 

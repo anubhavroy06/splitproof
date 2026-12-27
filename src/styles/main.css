@@ -287,3 +287,7 @@ textarea { width: 100%; min-height: 7rem; padding: 0.75rem; border: 2px solid va
   .round, .picks > li { break-inside: avoid; }
   .bar rect, .swatch, .part, .vote, .player-mark * { print-color-adjust: exact; }
 }
+
+.check-reasoning { display: grid; gap: 0.6rem; justify-items: start; margin-block: 0.75rem; padding: 0.9rem; border: 1px solid var(--ink); }
+.check-reasoning textarea { width: 100%; }
+.check-reasoning > * { margin: 0; }

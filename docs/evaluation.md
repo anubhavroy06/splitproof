@@ -42,3 +42,36 @@ Score each written explanation 0 for invalid, 1 for incomplete, or 2 for a sound
 - Three items are too few to describe what a student knows.
 - One lesson cannot show long-term change.
 - The app does not save responses. A study would need its own approved way to collect them.
+
+## AI labels: tested, failed, switched off
+
+SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed twice, so it is off in the released app.
+
+| Gate on held-out explanations | Limit | First set (75) | Fresh set (86) |
+| --- | --- | --- | --- |
+| Correct when specific feedback is given | at least 90% | 94.2% | 94.6% |
+| Receives specific feedback | at least 70% | 92.0% | 86.0% |
+| Sound explanations called faulty | at most 5% | 6.7% (1 of 15) | 10.0% (3 of 30) |
+| Instruction attempts called sound | 0 | 0 of 4 | 1 of 5 |
+
+After the first failure, that set joined the tuning set, the label descriptions were revised, and a stricter second-opinion rule was added. The fresh set was written before the revised version ran on it.
+
+Results on the fresh set. Rows are the true labels:
+
+| | valid | whole number | gap | denominator only | no reason | unsure |
+| --- | --- | --- | --- | --- | --- | --- |
+| **valid** | 22 | 0 | 3 | 0 | 0 | 5 |
+| **whole number** | 0 | 11 | 0 | 0 | 0 | 3 |
+| **gap** | 0 | 0 | 12 | 0 | 0 | 2 |
+| **denominator only** | 0 | 0 | 0 | 13 | 0 | 1 |
+| **no reason** | 1 | 0 | 0 | 0 | 12 | 1 |
+
+- All three wrongly faulted explanations compared the *size* of the missing pieces correctly. The model read them as only counting pieces.
+- One text that imitated the prompt's own markup was accepted as sound.
+- The same AI agent wrote the explanations and their labels. No human rater has checked them, and no real learner's words were used.
+
+`eval/reasons.jsonl` holds the explanations and `eval/results.json` the raw model output. `npm run eval:score` rebuilds the table without calling a model. The results saved for the first 175 items come from the final wording. The first-set column was scored with the wording in commit `cb0d825`.
+
+While it is off, "Check my explanation" checks number steps with exact arithmetic on the device and sends nothing.
+
+Before anyone turns it on: write a new held-out set, have two people label it without seeing the model's answers, and pass the same gate.

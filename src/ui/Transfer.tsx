@@ -5,6 +5,7 @@ import { checkTransfer, isCorrectPick, isValidReason, type ReasonId } from '../d
 import { TRANSFER_ITEMS, followUp, reasonText, type TransferItem } from '../content/lesson'
 import { orderSentence, sideSymbol } from '../content/words'
 import { CommitButton, ComparisonChoice, ConfidenceChoice, RadioSet, useFocusOnChange } from './controls'
+import { CheckReasoning } from './CheckReasoning'
 import { MathText } from './Fraction'
 import { NumberLine } from './NumberLine'
 import { InMyWords, WordsStep } from './Words'
@@ -147,7 +148,12 @@ export function Transfer({ run, dispatch, go }: ScreenProps) {
                     <MathText>{item.explanation}</MathText>
                   </p>
                   <SelectedReason item={item} pick={result.pick} reason={result.reason} />
-                  {item.id === WORDS_ITEM && <InMyWords words={run.words} />}
+                  {item.id === WORDS_ITEM && (
+                    <>
+                      <InMyWords words={run.words} />
+                      <CheckReasoning pair={item.pair} start={run.words?.how === 'written' ? run.words.text : ''} />
+                    </>
+                  )}
                   <Practice item={item} dispatch={dispatch} />
                 </div>
               </li>

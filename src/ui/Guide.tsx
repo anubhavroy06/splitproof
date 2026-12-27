@@ -67,6 +67,10 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
           Your answers in Learn and Mystery Player stay in this page. They disappear when you reload or close it. Words you write
           stay here too. There are no accounts, cookies, or trackers.
         </p>
+        <p>
+          “Check my explanation” looks for mistakes in number steps, such as 5/8 = 30/56. It works on this device and sends nothing. It
+          cannot judge your whole reason. AI feedback was tested, was not accurate enough, and is switched off.
+        </p>
         <h3>If you join a class</h3>
         <ul>
           <li>SplitProof sends your choice, how sure you are, and the reason you picked. It never asks for your name.</li>
