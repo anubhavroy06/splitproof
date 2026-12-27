@@ -34,13 +34,13 @@ npm run test:e2e
 
 ## How it works
 
-The app uses React, TypeScript and Vite. It has no server code. Exact integer arithmetic decides every comparison, and the report is built from committed answers. See [architecture](docs/architecture.md) and [test results](docs/verification.md).
+The app uses React, TypeScript and Vite. The optional class board uses a small API with Cloudflare Pages Functions and D1. The lesson needs neither. Exact integer arithmetic decides every comparison, and the report is built from committed answers. See [architecture](docs/architecture.md) and [test results](docs/verification.md).
 
 ## Privacy and cost
 
-Answers stay in page memory and disappear on reload. There are no accounts, cookies, analytics or outside requests. The web host may process ordinary request details, such as an IP address.
+Lesson answers stay in page memory and disappear on reload. There are no accounts, cookies, analytics or requests to other companies. If a learner joins a class, their choice, confidence and selected reason are stored without a name until the teacher ends the class. A class closes after 24 hours. The guide's Privacy section gives the details. The web host may process ordinary request details, such as an IP address.
 
-The site is static files on a free Cloudflare plan and needs no paid service. Free-plan terms can change.
+The site runs on a free Cloudflare plan and needs no paid service. Free-plan terms can change.
 
 ## Accessibility
 

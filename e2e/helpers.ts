@@ -2,9 +2,11 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test as base, type Page } from '@playwright/test'
 
 /** Fails any test that logs an error, breaks CSP, or contacts another origin. */
-export const test = base.extend<{ watch: undefined }>({
+export const test = base.extend<{ watch: undefined; expected: RegExp | null }>({
+  /** Problems that a test causes on purpose, such as a blocked request. */
+  expected: [null, { option: true }],
   watch: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL, expected }, use) => {
       const problems: string[] = []
       const origin = new URL(baseURL as string).origin
       page.on('pageerror', (error) => problems.push(`page error: ${error.message}`))
@@ -16,7 +18,7 @@ export const test = base.extend<{ watch: undefined }>({
         if (new URL(request.url()).origin !== origin) problems.push(`foreign origin: ${request.url()}`)
       })
       await use(undefined)
-      expect(problems).toEqual([])
+      expect(problems.filter((problem) => !expected?.test(problem))).toEqual([])
     },
     { auto: true },
   ],

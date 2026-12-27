@@ -15,6 +15,7 @@ test('judge run @essential', async ({ page }, info) => {
   await expect(page.getByText(/Mira/)).toHaveCount(0)
   await expect(button(page, 'Lock in my answer')).toBeInViewport({ ratio: 1 })
   await shot('1-entry')
+  await page.evaluate(() => document.fonts.ready) // Opening the page again mid-download would cancel a font request.
   await enterLab(page)
   await runTrial(page, 6, 'equal', 'It is a tie, and Jo missed it')
   await expect(page.locator('.result [data-marker="joint"] circle')).toHaveAttribute('cx', '170')

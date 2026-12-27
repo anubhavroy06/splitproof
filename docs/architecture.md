@@ -29,7 +29,7 @@ Answers to the three fresh items stay hidden until all three are committed. The 
 
 ## Data and threats
 
-There is no server code, database, account, cookie, analytics or stored data. Answers live in page memory until reload.
+There are no accounts, cookies or analytics. Lesson answers live in page memory until reload. The optional class board stores votes in D1 without names, and closes every class after 24 hours.
 
 | Risk | Control |
 | --- | --- |

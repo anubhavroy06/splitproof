@@ -19,7 +19,7 @@ export function listFiles(directory, base = directory) {
 
 /** Fingerprint of everything that can change the published bytes. Documentation is excluded. */
 export function computeBuildId() {
-  const inputs = [...FILES, ...['src', 'public'].flatMap((dir) => listFiles(join(root, dir)).map((file) => `${dir}/${file}`))]
+  const inputs = [...FILES, ...['src', 'public', 'server', 'functions'].flatMap((dir) => listFiles(join(root, dir)).map((file) => `${dir}/${file}`))]
   const hash = createHash('sha256')
   for (const path of inputs.sort()) {
     const bytes = readFileSync(join(root, path))

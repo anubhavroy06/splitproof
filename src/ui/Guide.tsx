@@ -37,6 +37,10 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
           <li>Mira, Jo, Sam, Ravi and the Mystery Player are invented, and their choices are scripted. They do not describe your student.</li>
           <li>Ask “What did your test show about Jo’s rule?” before you talk about the answer.</li>
           <li>Hints and guided solutions are allowed. The card records them next to the result.</li>
+          <li>
+            Use <a href="#class">Class</a> to run a quick vote and see which reasons sit behind the same answer. The{' '}
+            <a href="#sample">sample class</a> shows how it looks.
+          </li>
           <li>Choosing a reason from a list is weaker evidence than explaining it aloud, so ask for both.</li>
           <li>
             Use the <a href="./teacher.html">printable teacher sheet</a> for a follow-up about a week later. Its last page has the
@@ -58,10 +62,31 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
 
       <section>
         <h2>Privacy</h2>
+        <h3>On this device</h3>
         <p>
-          Your answers stay in this page’s memory and disappear when you reload or close it. There are no accounts, cookies, or
-          analytics. The web host may process ordinary request details, such as an IP address, to deliver the page.
+          Your answers in Learn and Mystery Player stay in this page. They disappear when you reload or close it. Words you write
+          stay here too. There are no accounts, cookies, or trackers.
         </p>
+        <h3>If you join a class</h3>
+        <ul>
+          <li>SplitProof sends your choice, how sure you are, and the reason you picked. It never asks for your name.</li>
+          <li>Your teacher sees totals for the class. They do not see which answer was yours.</li>
+          <li>This tab keeps a secret key, so a reload does not lose your place. Closing the tab removes it.</li>
+          <li>Nobody can open a class after 24 hours. Your teacher can end it sooner, and that deletes the votes.</li>
+          <li>
+            Votes from a class that was never ended stay in the database, closed, until the next cleanup. Cleanup runs when someone
+            starts a new class.
+          </li>
+          <li>Cloudflare keeps a recovery copy of the database. Deleted votes can stay in it for up to 7 more days.</li>
+        </ul>
+        <h3>Keeping it fair</h3>
+        <p>
+          To stop misuse, SplitProof counts how many classes are started or joined from one internet address. It stores a scrambled
+          code made from the address and the date, never the address. The count ends within 48 hours, and a later cleanup deletes it.
+          Cloudflare runs the site and may process ordinary request details, such as an internet address, to deliver it.
+        </p>
+        <h3>For schools</h3>
+        <p>Your school should review SplitProof before anyone uses Class with children. It has not been checked against any law or policy.</p>
       </section>
 
       <section>

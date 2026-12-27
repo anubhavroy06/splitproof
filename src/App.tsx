@@ -8,11 +8,13 @@ import { Report } from './ui/Report'
 import { Guide } from './ui/Guide'
 import { Rules } from './ui/Rules'
 import { Mystery } from './ui/Mystery'
+import { Later } from './ui/Later'
+import { parseCode } from './shared/api'
 import { chooseSecret, createMystery, reduceMystery } from './domain/mystery'
 import { randomUnit } from './ui/random'
 import { CommitButton } from './ui/controls'
 
-type Route = Phase | 'rules' | 'mystery' | 'guide' | 'unknown'
+type Route = Phase | 'rules' | 'mystery' | 'class' | 'join' | 'sample' | 'guide' | 'unknown'
 
 const STEPS: readonly { phase: Phase; label: string }[] = [
   { phase: 'demo', label: 'Puzzle' },
@@ -33,13 +35,27 @@ const TITLES: Readonly<Record<Route, string>> = {
   'lab-d': 'Test Ravi’s rule',
   rules: 'Three rules to break',
   mystery: 'Mystery Player',
+  class: 'Class',
+  join: 'Join a class',
+  sample: 'Sample class',
   guide: 'Guide',
   unknown: 'Page not found',
 }
 
+/** The code in a link such as #join=CDF234, or an empty string. */
+export function joinCode(hash: string): string {
+  const match = /^#\/?join=([A-Za-z0-9]+)$/.exec(hash)
+  return (match && parseCode(match[1] as string)) ?? ''
+}
+
+const loadClass = () => import('./class/ClassPage').then(({ ClassPage }) => ClassPage)
+const OUTSIDE: readonly Route[] = ['rules', 'mystery', 'class', 'join', 'sample', 'guide', 'unknown']
+const CLASS_ROUTES: readonly Route[] = ['class', 'join', 'sample']
+
 export function parseRoute(hash: string): Route {
   const name = hash.replace(/^#\/?/, '')
   if (name === '') return 'demo'
+  if (joinCode(hash)) return 'join'
   return Object.hasOwn(TITLES, name) ? (name as Route) : 'unknown'
 }
 
@@ -62,7 +78,8 @@ function Mark() {
 
 export function App() {
   const [run, dispatch] = useReducer(reduce, undefined, createRun)
-  const route = parseRoute(useSyncExternalStore(subscribe, readHash))
+  const hash = useSyncExternalStore(subscribe, readHash)
+  const route = parseRoute(hash)
   const [mystery, play] = useReducer(reduceMystery, undefined, () => createMystery(chooseSecret(randomUnit)))
   const main = useRef<HTMLElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -82,9 +99,9 @@ export function App() {
     main.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
   }, [route, generation])
 
-  const inLesson = route !== 'guide' && route !== 'unknown' && route !== 'rules' && route !== 'mystery'
+  const inLesson = !OUTSIDE.includes(route)
   const inLearn = inLesson || route === 'rules'
-  const locked = inLesson && !canEnter(run, route)
+  const locked = inLesson && !canEnter(run, route as Phase)
   const started = run.events.length > 0
   const active = currentPhase(run)
   const askReset = () => dialog.current?.showModal()
@@ -120,6 +137,9 @@ export function App() {
           </a>
           <a href="#mystery" aria-current={route === 'mystery' ? 'page' : undefined}>
             Mystery Player
+          </a>
+          <a href="#class" aria-current={CLASS_ROUTES.includes(route) ? 'page' : undefined}>
+            Class
           </a>
         </nav>
         <div className="header-links">
@@ -197,6 +217,8 @@ export function App() {
           <Rules {...props} />
         ) : route === 'mystery' ? (
           <Mystery state={mystery} dispatch={play} />
+        ) : route === 'class' || route === 'join' || route === 'sample' ? (
+          <Later load={loadClass} title={TITLES[route]} props={{ route, code: joinCode(hash), go }} />
         ) : (
           <Guide {...props} />
         )}
