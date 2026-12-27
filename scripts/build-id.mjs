@@ -34,7 +34,7 @@ const constant = (path, pattern) => {
 /** What this release is made of, in one public file. It holds no secret and no account detail. */
 export function releaseManifest() {
   const source = createHash('sha256')
-  for (const name of ['eval/reasons.jsonl', 'eval/results.json']) source.update(readFileSync(join(root, name)))
+  for (const name of ['eval/reasons.jsonl', 'eval/results.json', 'eval/holdout-v3.tsv', 'eval/holdout-v3.json']) source.update(readFileSync(join(root, name)))
   return {
     project: 'splitproof',
     buildId: computeBuildId(),

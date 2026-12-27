@@ -67,6 +67,8 @@ const PHRASES: readonly (readonly [RegExp, string])[] = [
   [/(?<=[\d%)])\s+(?:equals|is\s+equal\s+to|is\s+the\s+same\s+as)\s+(?=[\d.(])/gi, ' = '],
 ]
 
+const IS_SAME = /(?<![\d./])(\d{1,9})\/(\d{1,9})\s+is\s+(\d{1,9})\/(\d{1,9})(?=\s*(?:$|[.,;!?\n]|(?:and|so|but|because|cos|cuz|which)\b))/gi
+
 const TOKEN = new RegExp(
   [
     String.raw`(?<fraction>\d+\s*/\s*\d+)(?![\d]|\.\d)`,
@@ -100,6 +102,9 @@ function normalize(text: string): string {
     .replace(/(?<!\d):/g, ' ')
     .replace(/÷/g, ':')
   for (const [words, sign] of PHRASES) clean = clean.replace(words, sign)
+  // "5/8 is 30/56" means equals only when the second bottom number is a multiple of the first. "5/8 is 3/8 away" does not.
+  clean = clean.replace(IS_SAME, (whole, a: string, b: string, c: string, d: string) =>
+    Number(b) > 0 && Number(d) > Number(b) && Number(d) % Number(b) === 0 ? `${a}/${b} = ${c}/${d}` : whole)
   return clean
 }
 

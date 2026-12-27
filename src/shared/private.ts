@@ -3,7 +3,7 @@ export type PrivateKind = 'email' | 'web' | 'phone' | 'name' | 'handle'
 const EMAIL = /\S+\s*(?:@|\(at\)|\[at\])\s*\S+\s*(?:\.|\(dot\)|\[dot\])\s*\S+/i
 const WEB = /https?:|www\.|\b[a-z0-9-]+\.(?:com|org|net|edu|gov|io|co|in|uk|app|dev|me|info)\b/i
 const PHONE = /(?:\+|\()?\d(?:[\s().-]*\d){6,}/
-const NAME = /\b(?:my (?:full )?name is|my name['’]?s|i am called|mera naam|i live (?:at|in|on)|my (?:address|school|teacher|birthday|roll number|student id) is|i go to)\b/i
+const NAME = /\b(?:my (?:full )?name is|my name['’]?s|i am called|mera naam|i live (?:at|in|on)|my (?:address|school|teacher|birthday|roll number|student id) is|i go to (?:[\p{L}.'’-]+ ){0,4}(?:school|academy|college|nursery))\b/iu
 const HANDLE = /(?:^|\s)@[a-z0-9_.]{3,}/i
 
 /**

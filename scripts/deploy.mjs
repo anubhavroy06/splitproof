@@ -13,9 +13,10 @@ const { project } = JSON.parse(readFileSync(join(root, 'deployment.json'), 'utf8
 run('npm', ['run', 'verify'])
 run('npm', ['run', 'test:e2e'])
 
-const { buildId } = JSON.parse(readFileSync(join(root, 'dist/version.json'), 'utf8'))
-if (buildId !== computeBuildId()) throw new Error('dist does not match this source')
-
 const commit = read('git', ['rev-parse', 'HEAD'])
+const release = JSON.parse(readFileSync(join(root, 'dist/release.json'), 'utf8'))
+if (release.buildId !== computeBuildId() || release.commit !== commit || !release.clean) throw new Error('dist does not match this commit')
+if (read('git', ['ls-remote', 'origin', 'refs/heads/main']).split('\t')[0] !== commit) throw new Error('Push this commit to main before releasing it')
+
 run('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', project, '--branch', 'main', '--commit-hash', commit])
 console.log('Published. Run npm run test:live next.')

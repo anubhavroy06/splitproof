@@ -115,3 +115,17 @@ describe('personal details', () => {
   ])('stops %s', (text, found) => expect(findPrivate(text)).toBe(found))
   it.each(['5/8 = 35/56 and 4/7 = 32/56', '0.571428571', '4 x 5 = 20', '5/8 is bigger.so 4/7 is not', 'my reason is half'])('allows %s', (text) => expect(findPrivate(text)).toBeNull())
 })
+
+it('“is” counts as equals only for a step to a common bottom number', () => {
+  const pair = [{ n: 5, d: 8 }, { n: 4, d: 7 }] as const
+  expect(firstProblem(checkClaims('5/8 is 30/56 and 4/7 is 32/56 so 4/7', pair))).toMatchObject({ text: '5/8 = 30/56', verdict: 'false' })
+  expect(checkClaims('5/8 is 35/56 and 4/7 is 32/56', pair).claims.map(({ verdict }) => verdict)).toEqual(['true', 'true'])
+  for (const text of ['5/8 is 3/8 away', '5/8 is 3/8 missing', '5/8 is not 30/56', '5/8 is 1/2 and a bit', '1/0 is 3/0 maybe']) {
+    expect([text, firstProblem(checkClaims(text, pair))]).toEqual([text, null])
+  }
+})
+
+it('ordinary words about going somewhere are not private', () => {
+  expect(findPrivate('can i go to lunch')).toBeNull()
+  expect(findPrivate('i go to Hill View school')).toBe('name')
+})

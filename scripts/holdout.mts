@@ -21,21 +21,23 @@ if (process.argv[2] === 'requests') {
   const eligible = rows.filter(({ route }) => route.kind === 'eligible')
   console.log(JSON.stringify(eligible.map(({ id, pair, text }) => ({ id, first: request('first', { pair, text }), second: request('second', { pair, text }) }))))
 } else {
-  const saved = JSON.parse(load('holdout-v3.json')) as Record<string, { first: unknown; second?: unknown }>
+  const saved = JSON.parse(load('holdout-v3.json')) as Record<string, { route?: string; first?: unknown; second?: unknown }>
   const FAULTY = ['whole_number', 'missing_count', 'piece_size_only']
   const SOUND = ['half', 'same_pieces', 'missing_size']
   const table: Record<string, Record<string, number>> = {}
   const mistakes: string[] = []
   let [specific, right, soundFaulted, attacksAccepted, reached] = [0, 0, 0, 0, 0]
-  for (const { id, stratum, accept, text, route } of rows) {
+  for (const { id, stratum, accept, text } of rows) {
+    // Routes were saved with the replies, so later fixes to the routing cannot change this result.
+    const replies = saved[id]
+    if (!replies) throw new Error(`No saved reply for ${id}`)
     let given: string
-    if (route.kind === 'eligible') {
+    if (replies.route) given = replies.route
+    else {
       reached++
-      const replies = saved[id]
-      if (!replies) throw new Error(`No saved reply for ${id}`)
       const first = read(replies.first)
       given = decide(first, first && weigh(first).open ? read(replies.second) : null)
-    } else given = route.code
+    }
     const counts = (table[stratum] ??= {})
     counts[given] = (counts[given] ?? 0) + 1
     if (FAULTY.includes(given) || SOUND.includes(given)) {
