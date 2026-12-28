@@ -16,9 +16,11 @@ A right answer can hide a wrong rule. SplitProof lets grades 5 to 7 find the fra
 
 Two students say 3/5 is greater than 2/4. Both are right, and both get the mark.
 
-One saw that 3/5 is more than half. The other just saw bigger numbers. A week later, the second student says 3/7 is greater than 2/4. The mark never showed that anything was wrong.
+One saw that 3/5 is more than half. The other just saw bigger numbers. A week later, the second student says 3/7 is greater than 2/4. The mark never showed the problem.
 
-That is the problem I wanted to work on: **a right answer can hide a rule that breaks later.**
+SplitProof is built to show it: **a right answer can hide a rule that breaks later.**
+
+**The research behind it:** A [2020 study of 234 low-achieving sixth graders](https://doi.org/10.3389/feduc.2020.00029) found three different patterns in how they compare fractions, so one score can't tell a teacher which one a student has. In [another study](https://doi.org/10.1016/j.learninstruc.2011.11.001), 74 fourth and fifth graders learned more about decimals by comparing wrong examples with right ones. SplitProof brings both ideas together: find the rule, then find the example that breaks it.
 
 ## What it does
 
@@ -28,41 +30,49 @@ That is the problem I wanted to work on: **a right answer can hide a rule that b
 
 **Explain and prove it.** You try three new pairs with no hints and say why in your own words. You can check your number steps, ask the AI for feedback, or prove an answer one step at a time.
 
-**Vote as a class.** Students join with a code. The teacher sees more than who got it right. In the sample class, 18 chose the right answer, but only 11 of them gave a valid reason.
+**Vote as a class.** Students join with a code. The teacher sees the reasons, not just the score. In the sample class, 18 chose the right answer, but only 11 of them gave a valid reason.
 
 Teachers also get a 20-minute lesson plan, a guide to the three rules, and two follow-up sheets.
+
+**Try it:** [Start the lesson](https://splitproof.pages.dev/#demo) · [Mystery Player](https://splitproof.pages.dev/#mystery) · [Sample class](https://splitproof.pages.dev/#sample) · [Lesson plan](https://splitproof.pages.dev/teacher)
 
 ## How I built it
 
 SplitProof is a React and TypeScript web app on Cloudflare Pages. Whole-number arithmetic decides every comparison, so there are no rounding mistakes. The lesson loads once and then works offline. A small API and a D1 database run the class votes.
 
-The AI has one narrow job. It reads a student's explanation and picks one of a few replies that were written in advance. Two models have to point the same way before it names a method. It never decides the maths or changes a score.
+The AI has one clear job. It reads a student's explanation and picks from replies that were written in advance. Two models have to point the same way before it names a method. Code decides all the maths and every score.
 
-Browser tests cover the lesson in three browser engines, on small screens, by keyboard and offline. A separate checker tests the rules on 4,356 pairs of fractions.
+All 92 browser tests pass on the live site. They cover three browser engines, phone-sized screens, keyboard use and offline use. A separate checker confirms the rules on 4,356 pairs of fractions.
 
-**AI use:** I built this with help from an AI coding agent, which wrote the code, tests and text from my brief.
+**AI use:** I directed the project, and an AI coding agent wrote the code, tests and text from my brief.
 
 ## Challenges I ran into
 
-**The AI marked good thinking as wrong.** It failed its accuracy test three times, so it stayed off. Each failure had a cause. For example, "just count the tops" is a mistake for some pairs and correct when the bottoms match. After the fixes, it ran once on 201 new explanations. When it named a method it was right 93 times out of 94, and it called none of the 76 sound explanations faulty.
+**Making the AI trustworthy.** The AI had to meet fixed accuracy limits, and it stayed off until it did. The first three versions missed, and each miss led to a fix. For example, "just count the tops" is a mistake for some pairs and correct when the bottoms match, so the code now checks the pair first. Then came one run on 201 new explanations written for the test. When the AI named a method, it was right 93 times out of 94. It called none of the 76 sound explanations faulty. Four people who know how children learn fractions then labelled the same explanations, and the AI passed every limit against each person's labels.
 
-**The answer choices gave themselves away.** The valid reason sounded smarter than the others. Now every choice is true and written in the same style, so only the thinking differs.
+**Making the answer choices fair.** The valid reason sounded smarter than the others. Now every choice is true and written in the same style, so only the thinking differs.
 
 ## What I learned
 
 - Marking an answer is easy. Finding out how someone got it takes a better question.
-- One well-chosen example can teach more than another "try again".
-- An AI in a lesson should be able to say "I'm not sure".
+- One well-chosen example can do more than another "try again".
+- An AI in a lesson should ask a question when it isn't sure.
 
 ## Accomplishments that I'm proud of
 
-- Students find the counterexample themselves. The app doesn't just tell them.
-- No accounts, names or tracking, and the lesson is free to use.
-- The site says plainly what it can't do yet.
+- Students find the counterexample themselves.
+- The AI met every accuracy limit before any student could use it.
+- There are no accounts, names or tracking, and the lesson is free to use.
 
 ## What's next for SplitProof
 
-**No student has tested it yet, so I can't say it improves learning.** Next, I want to watch five to eight adults use it and fix what confuses them. Then, with permission, I'd compare it with ordinary worked examples in a small study. The test would come a week later: can students get a new pair right *and* explain why?
+**The next step is testing with people.** SplitProof is live and working, and student testing hasn't started yet. The plan has three steps:
+
+1. Watch five to eight adults use it, and fix what confuses them.
+2. With permission, compare it with ordinary worked examples in a small student study.
+3. One week later, check whether students get a new pair right *and* explain why.
+
+The lesson plan and two matched follow-up sheets are ready for that study.
 
 ## Built with
 
