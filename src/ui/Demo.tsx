@@ -6,6 +6,7 @@ import { CommitButton, ComparisonChoice, ConfidenceChoice, useFocusOnChange } fr
 import { NumberLine } from './NumberLine'
 import { MathText } from './Fraction'
 import { RuleCards, Votes } from './players'
+import { Hook, MoreToTry } from './Stage'
 import { sideSymbol } from '../content/words'
 
 const PAIR = labPair('A', 5)
@@ -27,34 +28,40 @@ export function Demo({ run, dispatch, go, onReset }: ScreenProps) {
 
   if (entry.stage === 'choosing') {
     return (
-      <form
-        className="screen screen-narrow"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          setTried(true)
-          dispatch({ type: 'entry/commit' })
-        }}
-      >
-        <h1 ref={heading} tabIndex={-1}>
-          Which is greater?
-        </h1>
-        <ComparisonChoice
-          legend={<span className="sr-only">Choose the greater fraction, or equal</span>}
-          pair={PAIR}
-          value={entry.pick}
-          onChange={(pick) => dispatch({ type: 'entry/pick', pick })}
-          error={tried && !entry.pick ? 'Choose a fraction or Equal first.' : null}
-        />
-        <ConfidenceChoice
-          value={entry.confidence}
-          onChange={(confidence) => dispatch({ type: 'entry/confidence', confidence })}
-          error={tried && !entry.confidence ? 'Choose how sure you are. A guess is fine.' : null}
-        />
-        <CommitButton type="submit" className="button button-main">
-          Lock in my answer
-        </CommitButton>
-      </form>
+      <div className="screen">
+        <div className="opening">
+          <form
+            className="opening-form"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              setTried(true)
+              dispatch({ type: 'entry/commit' })
+            }}
+          >
+            <h1 ref={heading} tabIndex={-1}>
+              Which is greater?
+            </h1>
+            <ComparisonChoice
+              legend={<span className="sr-only">Choose the greater fraction, or equal</span>}
+              pair={PAIR}
+              value={entry.pick}
+              onChange={(pick) => dispatch({ type: 'entry/pick', pick })}
+              error={tried && !entry.pick ? 'Choose a fraction or Equal first.' : null}
+            />
+            <ConfidenceChoice
+              value={entry.confidence}
+              onChange={(confidence) => dispatch({ type: 'entry/confidence', confidence })}
+              error={tried && !entry.confidence ? 'Choose how sure you are. A guess is fine.' : null}
+            />
+            <CommitButton type="submit" className="button button-main">
+              Lock in my answer
+            </CommitButton>
+          </form>
+          <Hook />
+        </div>
+        <MoreToTry />
+      </div>
     )
   }
 

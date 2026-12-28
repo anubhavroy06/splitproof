@@ -5,6 +5,7 @@ import { PLAYER_OF, PLAYER_RULE } from '../content/rules'
 import { orderSentence, sideSymbol } from '../content/words'
 import { CommitButton, ComparisonChoice, RadioSet, useFocusOnChange } from './controls'
 import { MathText } from './Fraction'
+import { Burst } from './Stage'
 import { NumberLine } from './NumberLine'
 import { PairBuilder } from './PairBuilder'
 import { PlayerMark } from './players'
@@ -104,6 +105,7 @@ export function MakeChallenge() {
               <h2 id="challenge-result" ref={result} tabIndex={-1}>
                 {works ? `You broke ${PLAYER_OF[rule]}’s rule` : 'The rule survives this pair'}
               </h2>
+              {works && <Burst />}
               <Evidence challenge={challenge} />
               {works ? (
                 <>

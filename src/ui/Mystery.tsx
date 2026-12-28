@@ -18,6 +18,7 @@ import { MathText } from './Fraction'
 import { NumberLine } from './NumberLine'
 import { PairBuilder } from './PairBuilder'
 import { randomUnit } from './random'
+import { Burst, HiddenFace } from './Stage'
 
 const pairText = ([left, right]: Pair) => `${symbol(left)} and ${symbol(right)}`
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -191,6 +192,7 @@ export function Mystery({ state, dispatch }: { state: MysteryState; dispatch: (a
         <h1 ref={heading} tabIndex={-1}>
           Case solved
         </h1>
+        <Burst />
         <Solved
           state={state}
           dispatch={(action) => {
@@ -222,9 +224,12 @@ export function Mystery({ state, dispatch }: { state: MysteryState; dispatch: (a
               <h3 ref={answer} tabIndex={-1}>
                 Test {tests.length}: <MathText>{pairText(latest.pair)}</MathText>
               </h3>
-              <p className="says">
-                <MathText>{answerText(latest.answer, latest.pair)}</MathText>
-              </p>
+              <div className="hidden-player">
+                <HiddenFace />
+                <p className="says">
+                  <MathText>{answerText(latest.answer, latest.pair)}</MathText>
+                </p>
+              </div>
               {useless &&
                 (left === 1 ? (
                   <p>Only one suspect was left before this test. You have enough to name the rule.</p>
@@ -240,7 +245,10 @@ export function Mystery({ state, dispatch }: { state: MysteryState; dispatch: (a
               </details>
             </div>
           ) : (
-            <p className="waiting">Choose four numbers, then ask. You can run as many tests as you like.</p>
+            <div className="hidden-player">
+              <HiddenFace />
+              <p className="waiting">Choose four numbers, then ask. You can run as many tests as you like.</p>
+            </div>
           )}
           {tests.length > 0 && left > 1 && <TestHint hint={state.hint} dispatch={dispatch} />}
         </section>

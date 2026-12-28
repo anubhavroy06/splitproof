@@ -25,7 +25,7 @@ The speed figures below were measured on build `2734138e5a479b4e`. The live buil
 
 The five preview failures are the class tests that need a server. Previews have no database, so classes are off there. The same tests passed locally, in CI and on the live site.
 
-The live site has AI feedback switched off. It passed its last [accuracy test](evaluation.md#fourth-evaluation-policy-4), but two qualified people still have to check the labels.
+The live site has AI feedback switched off. It passed its last [accuracy test](evaluation.md#fifth-evaluation-policy-5), but two qualified people still have to check the labels.
 
 The AI path was also run on Cloudflare in a temporary preview, since deleted. It used 11 fixed sentences and a stand-in for the database. Eight reached a model and three were answered by code. Every reply was the expected one, in 0.1 to 0.6 seconds.
 

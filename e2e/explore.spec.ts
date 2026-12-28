@@ -156,5 +156,35 @@ for (const width of [320, 375, 390, 768, 1024, 1280, 1440]) {
     await shot(page, `rules-${width}`)
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
     await expectNoOverflow(page)
+    for (const path of ['demo', 'lab', 'mystery', 'challenge', 'class']) {
+      await page.goto(`/#${path}`)
+      await expect(page.locator('main h1')).toBeVisible()
+      await expectNoOverflow(page)
+    }
   })
 }
+
+test('the first screen leads to every other activity and gives away no answer', async ({ page }) => {
+  await page.goto('/#demo')
+  await expect(page.locator('main')).not.toContainText(/Mira|Jo\b/)
+  for (const [name, title] of [
+    ['Unmask a hidden rule', 'Mystery Player'],
+    ['Stump a friend', 'Challenge a friend'],
+    ['Vote together', 'Class'],
+  ] as const) {
+    await page.goto('/#demo')
+    await page.getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  }
+})
+
+test('paper pieces fly only when a rule breaks and motion is welcome', async ({ page }) => {
+  await enterLab(page)
+  await runTrial(page, 6, 'equal', 'It is a tie, and Jo missed it')
+  await expect(page.locator('.burst')).toHaveCount(0)
+  await button(page, 'Try another change').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await runTrial(page, 7, 'right', 'You split them')
+  await expect(page.locator('.burst')).toHaveCount(1)
+  await expect(page.locator('.burst i').first()).toBeHidden()
+})

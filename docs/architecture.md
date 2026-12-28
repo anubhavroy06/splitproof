@@ -106,7 +106,7 @@ Previews have no database and no classes, so they cannot touch live votes. Class
 
 ### Turn features off
 
-In the Pages project settings, set `CLASS_ENABLED` or `AI_ENABLED` to `false` for Production, then redeploy the current version. No rebuild is needed. The lesson, Mystery Player and sample class keep working. `AI_ENABLED` alone cannot turn model feedback on. The source must also approve it, after the [AI gate](evaluation.md#fourth-evaluation-policy-4) is complete.
+In the Pages project settings, set `CLASS_ENABLED` or `AI_ENABLED` to `false` for Production, then redeploy the current version. No rebuild is needed. The lesson, Mystery Player and sample class keep working. `AI_ENABLED` alone cannot turn model feedback on. The source must also approve it, after the [AI gate](evaluation.md#fifth-evaluation-policy-5) is complete.
 
 ### Roll back
 

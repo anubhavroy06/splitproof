@@ -17,6 +17,7 @@ import { CommitButton, RadioSet, useFocusOnChange } from './controls'
 import { NumberLine } from './NumberLine'
 import { Fraction, MathText } from './Fraction'
 import { PlayerMark, Votes } from './players'
+import { Burst } from './Stage'
 import { PLAYER_OF, PLAYER_RULE } from '../content/rules'
 import type { ScreenProps } from './Demo'
 
@@ -279,6 +280,7 @@ export function Lab({ lab, run, dispatch, go }: ScreenProps & { lab: LabId }) {
               <h2 id={`result-${lab}`} ref={resultHeading} tabIndex={-1}>
                 {outcome.heading}
               </h2>
+              {['minimal', 'other'].includes(classifyLab(lab, state.k)) && <Burst />}
               <Votes pair={pair} rule={labRule(lab)} />
               <p className="prediction">
                 {state.prediction === truth ? (

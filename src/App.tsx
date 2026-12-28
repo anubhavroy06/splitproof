@@ -165,10 +165,10 @@ export function App() {
 
       {inLearn && route !== 'challenge' && <nav className="steps" aria-label="Steps">
         <ol>
-          {STEPS.map(({ phase, label }) => {
+          {STEPS.map(({ phase, label }, index) => {
             const available = canEnter(run, phase) && (phase !== 'report' || started)
             return (
-              <li key={phase} className={route === phase ? 'is-here' : undefined}>
+              <li key={phase} className={route === phase ? 'is-here' : index < STEPS.findIndex((step) => step.phase === active) ? 'is-done' : undefined}>
                 {available ? (
                   <a href={`#${phase}`} aria-current={route === phase ? 'step' : undefined}>
                     {label}

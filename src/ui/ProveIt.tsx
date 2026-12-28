@@ -6,6 +6,7 @@ import type { Comparison } from '../domain/fractions'
 import { METHODS, checkProof, type Method, type Proof, type ProofResult } from '../domain/proof'
 import { CommitButton, RadioSet } from './controls'
 import { MathText } from './Fraction'
+import { Burst } from './Stage'
 
 const HALVES: readonly Half[] = ['below', 'at', 'above']
 const SIDES: readonly Comparison[] = ['left', 'equal', 'right']
@@ -146,6 +147,7 @@ export function ProveIt({ pair, startOpen = false }: { pair: Pair; startOpen?: b
         </>
       )}
       <div role="status">
+        {result && result !== 'empty' && result.kind === 'complete' && <Burst />}
         {result && (
           <p className={result !== 'empty' && result.kind === 'complete' ? 'notice proof-done' : 'notice'}>
             {result === 'empty' ? 'Fill in every step first.' : <MathText>{proofMessage(pair, method as Method, result)}</MathText>}

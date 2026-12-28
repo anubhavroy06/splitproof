@@ -55,7 +55,7 @@ The [printable follow-up sheets](https://splitproof.pages.dev/follow-up) give tw
 
 ## AI labels: tested, failed, switched off
 
-SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed three times. The [fourth evaluation](#fourth-evaluation-policy-4) passed every measured limit, but it stays off until two qualified people check the labels. The first two results are below.
+SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed three times. The fourth and [fifth](#fifth-evaluation-policy-5) evaluations passed every measured limit, but feedback stays off until two qualified people check the labels. The first two results are below.
 
 | Gate on held-out explanations | Limit | First set (75) | Fresh set (86) |
 | --- | --- | --- | --- |

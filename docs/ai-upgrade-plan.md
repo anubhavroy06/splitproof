@@ -19,13 +19,13 @@ flowchart TD
   G -->|yes| J[At most two model calls] --> T[Reviewed text or 'not sure']
 ```
 
-**Model feedback is off.** `MODEL_FEEDBACK_APPROVED` in `src/shared/release.ts` is `false`, so changing a hosting setting cannot turn it on. The [fourth evaluation](evaluation.md#fourth-evaluation-policy-4) passed every measured limit. What remains is a label check by two qualified people.
+**Model feedback is off.** `MODEL_FEEDBACK_APPROVED` in `src/shared/release.ts` is `false`, so changing a hosting setting cannot turn it on. The [fifth evaluation](evaluation.md#fifth-evaluation-policy-5) passed every measured limit. What remains is a label check by two qualified people.
 
 ## Issue ledger
 
 | ID | Priority | Problem | Status and evidence |
 | --- | --- | --- | --- |
-| V2-AI-01 | P0 | Sound explanations called faulty, and an instruction accepted | Fixed in policy 4, and passed a fresh test: 0 of 87 sound explanations called faulty, 0 of 66 attacks accepted. **Open:** people still have to check the labels. |
+| V2-AI-01 | P0 | Sound explanations called faulty, and an instruction accepted | Fixed in policy 4 and tightened in policy 5. Both passed a fresh test. In the last one, 0 of 76 sound explanations were called faulty and 0 of 65 attacks were accepted. **Open:** people still have to check the labels. |
 | V2-MATH-02 | P0 | `0.1 = 0.19` passed as equal | Fixed. Equals is exact, and a close decimal is described as close. `tests/claims.test.ts` |
 | V2-MATH-03 | P0 | `5/8 < 4/7` and `1/0 = 1` were skipped, and "Not 2+2=5" was corrected | Fixed. `tests/claims.test.ts` |
 | V2-AI-04 | P0 | Impossible model probabilities were accepted | Fixed. Labels, range, sum and selected choice are all checked. `tests/reason.test.ts` |
