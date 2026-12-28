@@ -6,7 +6,7 @@
 
 **[Open SplitProof](https://splitproof.pages.dev/#demo)**. It needs no sign-up.
 
-![The lab after a learner changes 3/5 to 3/7. Mira picks 2/4, Jo picks 3/7, and two strips show that 2/4 is greater.](docs/images/split.png)
+![The lab after a learner changes 3/5 to 3/7. Mira picks 2/4, Jo picks 3/7, and two strips show that 2/4 is greater.](docs/images/break-the-rule.png)
 
 A right answer can hide a rule that fails later. "Pick the fraction with the bigger numbers" works for 3/5 and 2/4, and then breaks.
 
@@ -22,7 +22,7 @@ In SplitProof, learners in grades 5 to 7 find where it breaks. They change one n
 
 For teachers: a [20-minute lesson plan](https://splitproof.pages.dev/teacher), a [guide to the three rules](https://splitproof.pages.dev/rule-guide) and [matched follow-up sheets](https://splitproof.pages.dev/follow-up).
 
-New here? Follow the [one-minute judge guide](docs/judge-guide.md).
+New here? Follow the [one-minute judge guide](docs/judge-guide.md) or read the [demo video script](docs/demo.md).
 
 ## Run it
 
