@@ -16,10 +16,10 @@ async function open(start: string, model?: boolean) {
   return { user, check, ask, field: screen.getByRole('textbox') }
 }
 
-test('this release makes no request at all, not even to ask whether a model is on', async () => {
+test('makes no request at all with the model off, not even to ask whether it is on', async () => {
   const fetcher = vi.fn()
   vi.stubGlobal('fetch', fetcher)
-  const { check } = await open('both are over half')
+  const { check } = await open('both are over half', false)
   await check()
   expect(screen.getByText(/no number step to check/)).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Ask the AI/ })).toBeNull()

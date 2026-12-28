@@ -66,7 +66,7 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
         <h3>On this device</h3>
         <p>
           Your answers in Learn and Mystery Player stay in this page. They disappear when you reload or close it. Words you write
-          stay here too. There are no accounts, cookies, or trackers.
+          stay here too, unless you choose to ask the AI. There are no accounts, cookies, or trackers.
         </p>
         <p>
           “Read aloud” uses a voice stored on this device. If there is no English voice here, the button does not appear. A challenge
@@ -76,8 +76,8 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
           “Check my explanation” looks for mistakes in number steps, such as 5/8 = 30/56. It works on this device and sends nothing. It
           cannot judge your whole reason.{' '}
           {MODEL_FEEDBACK_APPROVED
-            ? 'You can then choose to ask an AI, which picks one of a few set replies. It can be wrong, and it never changes your answers.'
-            : 'AI feedback is built and passed its last accuracy test, but it stays switched off until two people have checked that test.'}
+            ? 'You can then choose to ask the AI. That sends your words to an AI on Cloudflare, which picks one of a few set replies. It can be wrong, and it never changes your answers. SplitProof does not save the words, so leave out names and anything private.'
+            : 'AI feedback is switched off in this version.'}
         </p>
         <h3>If you join a class</h3>
         <ul>

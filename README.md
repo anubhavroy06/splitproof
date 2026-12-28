@@ -73,7 +73,7 @@ These sources informed the design. They did not test SplitProof.
 
 ## AI Services
 
-The app also contains optional AI feedback on written reasons. It stays switched off until two qualified people check the test labels, so the running app uses no AI. See [the results](docs/evaluation.md#fifth-evaluation-policy-5) and the [upgrade record](docs/ai-upgrade-plan.md).
+The app offers optional AI feedback on written reasons. It runs only when a learner asks for it. The AI picks one of a few set replies, can be wrong, and never changes an answer or a score. See [the results](docs/evaluation.md#fifth-evaluation-policy-5) and the [upgrade record](docs/ai-upgrade-plan.md).
 
 ## License
 

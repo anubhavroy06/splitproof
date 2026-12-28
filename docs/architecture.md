@@ -5,11 +5,11 @@ SplitProof is a static single-page app with a small optional API. The first load
 ```mermaid
 flowchart LR
   UI[Browser: lesson and scoring] -->|optional| C["/api/class/*"]
-  UI -.->|switched off| R["/api/reason"]
+  UI -->|only when asked| R["/api/reason"]
   UI --> Math[Exact integer arithmetic]
   C --> D[(D1: temporary class votes)]
-  R -.-> W[Workers AI decision models]
-  R -.-> D
+  R --> W[Workers AI decision models]
+  R --> D
   Host[Cloudflare Pages static files] -->|first load| UI
 ```
 

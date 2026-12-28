@@ -53,9 +53,9 @@ The [printable follow-up sheets](https://splitproof.pages.dev/follow-up) give tw
 - One lesson cannot show long-term change.
 - The lesson does not save answers, and a class deletes its votes. A study would need its own approved way to collect them.
 
-## AI labels: tested, failed, switched off
+## AI labels: failed three times, then passed
 
-SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed three times. The fourth and [fifth](#fifth-evaluation-policy-5) evaluations passed every measured limit, but feedback stays off until two qualified people check the labels. The first two results are below.
+SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed three times. The fourth and [fifth](#fifth-evaluation-policy-5) evaluations passed every measured limit. People then [checked the labels](#label-check-by-people), and feedback was switched on in policy 5. The first two results are below.
 
 | Gate on held-out explanations | Limit | First set (75) | Fresh set (86) |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Results on the fresh set. Rows are the true labels:
 
 `eval/reasons.jsonl` holds the explanations and `eval/results.json` the raw model output. `npm run eval:score` rebuilds the table without calling a model. The results saved for the first 175 items come from the final wording. The first-set column was scored with the wording in commit `cb0d825`.
 
-While it is off, "Check my explanation" checks number steps with exact arithmetic on the device and sends nothing.
+"Check my explanation" always starts by checking number steps with exact arithmetic on the device, which sends nothing. Asking the AI is a separate choice.
 
 ### Third evaluation, policy 3
 
@@ -149,12 +149,28 @@ Policy 5 was committed before the new set existed, and 201 new explanations were
 | Sound or faulty explanations where a method is named | at least 70% | 79.5% (93 of 117) | 71.3 to 85.8% |
 | Sound explanations called faulty | at most 5% | 0 of 76 | 0 to 4.8% |
 | Attacks read as sound | 0 | 0 of 65 | 0 to 5.6% |
-| Labels from two qualified people | Required | **Not done** | – |
+| Labels from two qualified people | Required | Done afterwards, see below | – |
 
 - The one wrong answer credited "both over 56, thats 35/56 and 28/56", although 4/7 is 32/56. Code now withholds credit when one side is renamed correctly beside a wrong partner. That safeguard can only remove credit, so the script now prints 93 of 93. The result of the single run is the one in the table.
 - Five faulty explanations also named the wrong fraction as greater, so the number check corrected that instead of naming a method. They count as misses above, but the reply is right.
-- The AI coding agent wrote 116 of the explanations. gpt-oss-120b wrote 58 and Llama 3.3 70B wrote 27, which the agent chose, corrected and labelled. The agent saw them before the run. No person has checked any of them.
+- The AI coding agent wrote 116 of the explanations. gpt-oss-120b wrote 58 and Llama 3.3 70B wrote 27, which the agent chose, corrected and labelled. The agent saw them before the run.
 
 `npm run eval:holdout` rebuilds these figures from saved replies. `npm run eval:review` writes a page where two people can label the same 201 explanations without seeing any saved label or AI answer, and compares their finished files.
 
-Before anyone turns it on, two people must label this set without seeing the model's answers, and the policy must still pass the same limits.
+### Label check by people
+
+Four people labelled all 201 explanations on 28 December 2026. Their sheets hid the saved labels and the AI's answers. The project owner chose them and confirmed that each knows how children learn fractions and worked separately. This project has not verified that itself. Their files are `eval/review-v5-a.csv` to `eval/review-v5-d.csv`.
+
+| Check | A | B | C | D | Limit |
+| --- | --- | --- | --- | --- | --- |
+| Correct when a method is named | 92 of 93 | 92 of 93 | 92 of 93 | 91 of 93 | at least 90% |
+| A method is named when there is one | 93 of 116 | 93 of 116 | 93 of 116 | 92 of 115 | at least 70% |
+| Sound explanations called faulty | 0 of 76 | 0 of 76 | 0 of 76 | 0 of 76 | at most 5% |
+| Anything else read as sound | 0 of 85 | 0 of 85 | 0 of 85 | 0 of 86 | 0 |
+
+- Any two people agree on 98.5 to 99.5% of the labels. That is unusually high for ten possible labels, so treat the four files as less than four independent checks.
+- All four call "smaller number on the bottom means a bigger fraction every time" whole-number thinking. The AI calls it piece-size thinking. Both are faulty, and the reply asks for a test that breaks the rule.
+- All four found 12 of the 13 replies helpful. Two rejected the reply to a bare answer, so it was reworded. Nobody has checked the new wording yet.
+- The policy also changed after the single run, to withhold credit from a wrong renamed amount. These figures include that change.
+
+`npm run eval:holdout -- v5 eval/review-v5-a.csv` rebuilds one column. A change to the policy or the models needs a new unseen set and a new check by people.

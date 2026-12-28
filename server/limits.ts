@@ -6,8 +6,9 @@ const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 
 export const LIMITS = {
-  reasonPerMinute: 10,
-  reasonPerDay: 60,
+  // A whole class can share one school address.
+  reasonPerMinute: 30,
+  reasonPerDay: 120,
   classesPerDay: 200,
   classesPerVisitor: 10,
   joinsPerMinute: 100,

@@ -1,12 +1,11 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { score } from '../eval/score.mjs'
 import { FEEDBACK, claimMessage } from '../src/content/feedback'
 import { FEEDBACK_IDS, REASON_TASKS, parseReasonReply, type ReasonReply } from '../src/shared/api'
 import { MODEL_FEEDBACK_APPROVED } from '../src/shared/release'
 import { DAILY_BUDGET, reserve, settle, worstCase } from '../server/budget'
-import { METHODS, MODELS, decide as decideWith, read, request, type MethodId } from '../server/judge'
+import { METHODS, MODELS, POLICY_VERSION, decide as decideWith, read, request, type MethodId } from '../server/judge'
 import { LIMITS } from '../server/limits'
 import { classify, handleReason } from '../server/reason'
 import { ORIGIN, PAIR, baseEnv, createClient, openDatabase } from './server'
@@ -120,10 +119,11 @@ describe('deciding what may be said', () => {
 })
 
 describe('the release setting', () => {
-  it('stays off in the source and in every environment', () => {
-    expect(score().passed).toBe(false)
-    expect(MODEL_FEEDBACK_APPROVED).toBe(false)
-    expect(readFileSync('wrangler.jsonc', 'utf8')).not.toMatch(/"AI_ENABLED":\s*"true"/)
+  it('is approved only for the policy that people checked', () => {
+    expect(POLICY_VERSION).toBe(5)
+    const labels = (file: string) => readFileSync(`eval/review-v5-${file}.csv`, 'utf8').trim().split('\n').slice(1).filter((line) => /^n\d{3},[a-z_]+\r?$/.test(line))
+    for (const file of ['a', 'b', 'c', 'd']) expect(labels(file)).toHaveLength(201)
+    expect(MODEL_FEEDBACK_APPROVED).toBe(true)
   })
   it.each([
     [{ version: 2, source: 'model', feedback: 'half', claim: null }, true],

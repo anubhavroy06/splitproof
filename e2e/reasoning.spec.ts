@@ -23,12 +23,12 @@ async function openCheck(page: Page) {
 test.describe('explanation check', () => {
   test.use({ expected: /status of (4|5)\d\d|ERR_FAILED|\/api\// })
 
-  test('checks number steps on the device when AI is off or unreachable', async ({ page }) => {
+  test('checks number steps on the device and sends nothing by itself', async ({ page }) => {
     const sent: string[] = []
     page.on('request', (request) => request.url().endsWith('/api/reason') && sent.push(request.url()))
     await page.route('**/api/**', (route) => route.abort())
     await openCheck(page)
-    await expect(page.getByText(/Nothing is sent/)).toBeVisible()
+    await expect(page.getByText(/This step sends nothing/)).toBeVisible()
     await button(page, 'Check my number steps').click()
     await expect(page.locator('.check-reasoning [role=status]')).toContainText(/note to a computer/)
     await field(page).fill('both are missing 3')
@@ -44,6 +44,33 @@ test.describe('explanation check', () => {
     await button(page, 'Check my number steps').click()
     await expect(page.getByText(/can’t tell whether they prove/)).toBeVisible()
     expect(sent).toEqual([])
+  })
+
+  test('asks the AI only after a separate choice, and copes when it cannot answer', async ({ page }) => {
+    const sent: unknown[] = []
+    let answer: Record<string, unknown> | null = { version: 2, source: 'model', feedback: 'missing_count', claim: null }
+    await page.route('**/api/reason', (route) => {
+      sent.push(route.request().postDataJSON())
+      return answer ? route.fulfill({ json: answer }) : route.abort()
+    })
+    await openCheck(page)
+    await field(page).fill('both are missing 3')
+    await button(page, 'Check my number steps').click()
+    await expect(page.getByText(/go to an AI on Cloudflare/)).toBeVisible()
+    expect(sent).toEqual([])
+    await button(page, 'Ask the AI').click()
+    await expect(page.getByText(/counting missing pieces/)).toBeVisible()
+    expect(sent).toEqual([{ version: 2, task: 't2', text: 'both are missing 3' }])
+    await expectAccessible(page)
+    await page.setViewportSize({ width: 320, height: 700 })
+    await expectNoOverflow(page)
+    await button(page, 'That’s not what I meant').click()
+    await expect(page.getByText(/counting missing pieces/)).toHaveCount(0)
+    answer = null
+    await button(page, 'Check my number steps').click()
+    await button(page, 'Ask the AI').click()
+    await expect(page.locator('.check-reasoning [role=status]')).toContainText(/resting|can’t/i)
+    await expect(field(page)).toHaveValue('both are missing 3')
   })
 
   test('proves the same pair step by step without changing the saved answers', async ({ page }) => {

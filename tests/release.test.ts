@@ -13,8 +13,9 @@ test('the release file describes the code it ships with', () => {
   })
 })
 
-test('a preview has no database, no classes and no model feedback', () => {
+test('only the live site has model feedback, and a preview has no database or classes either', () => {
   const text = readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, '')
-  const { env } = JSON.parse(text) as { env: { preview: unknown } }
+  const { env } = JSON.parse(text) as { env: { preview: unknown; production: { vars: { AI_ENABLED: string } } } }
+  expect(env.production.vars.AI_ENABLED).toBe('true')
   expect(env.preview).toEqual({ d1_databases: [], vars: { CLASS_ENABLED: 'false', AI_ENABLED: 'false' } })
 })

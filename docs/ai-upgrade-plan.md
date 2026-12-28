@@ -15,22 +15,22 @@ flowchart TD
   M -->|no| I{Instruction, answer only or quotation?}
   I -->|yes| Q[Ask what the learner thinks]
   I -->|no| G{Approved in source and switched on?}
-  G -->|no: this release| N[Say what was checked]
+  G -->|no| N[Say what was checked]
   G -->|yes| J[At most two model calls] --> T[Reviewed text or 'not sure']
 ```
 
-**Model feedback is off.** `MODEL_FEEDBACK_APPROVED` in `src/shared/release.ts` is `false`, so changing a hosting setting cannot turn it on. The [fifth evaluation](evaluation.md#fifth-evaluation-policy-5) passed every measured limit. What remains is a label check by two qualified people.
+**Model feedback is on.** It needs both `MODEL_FEEDBACK_APPROVED` in `src/shared/release.ts` and `AI_ENABLED` in the live site's settings, so either one can turn it off. The [fifth evaluation](evaluation.md#fifth-evaluation-policy-5) passed every measured limit, and the labels were then [checked by people](evaluation.md#label-check-by-people).
 
 ## Issue ledger
 
 | ID | Priority | Problem | Status and evidence |
 | --- | --- | --- | --- |
-| V2-AI-01 | P0 | Sound explanations called faulty, and an instruction accepted | Fixed in policy 4 and tightened in policy 5. Both passed a fresh test. In the last one, 0 of 76 sound explanations were called faulty and 0 of 65 attacks were accepted. **Open:** people still have to check the labels. |
+| V2-AI-01 | P0 | Sound explanations called faulty, and an instruction accepted | Fixed in policy 4 and tightened in policy 5. Both passed a fresh test. In the last one, 0 of 76 sound explanations were called faulty and 0 of 65 attacks were accepted. People then checked the labels. |
 | V2-MATH-02 | P0 | `0.1 = 0.19` passed as equal | Fixed. Equals is exact, and a close decimal is described as close. `tests/claims.test.ts` |
 | V2-MATH-03 | P0 | `5/8 < 4/7` and `1/0 = 1` were skipped, and "Not 2+2=5" was corrected | Fixed. `tests/claims.test.ts` |
 | V2-AI-04 | P0 | Impossible model probabilities were accepted | Fixed. Labels, range, sum and selected choice are all checked. `tests/reason.test.ts` |
 | V2-AI-05 | P0 | The reason API accepted any pair and text | Fixed. It accepts one known task and bounded text, and screens the text first. |
-| V2-AI-06 | P0 | No shared compute budget or outage rule | Fixed in code and tested with a fake model. Not used while feedback is off. |
+| V2-AI-06 | P0 | No shared compute budget or outage rule | Fixed in code and tested with a fake model, and in use on the live site. |
 | V2-UI-07 | P0 | Opening the checker sent a request, and a late reply could appear under changed words | Fixed. `tests/check.test.tsx` |
 | V2-CLASS-08 | P0 | A teacher's screen could mix two moments | Mostly fixed. One transaction per read, and older replies are dropped. **Open:** reads and votes have no rate limit, because counting each one would cost a database write. |
 | V2-CLASS-09 | P0 | Expired rows waited for the next new class, and small groups showed how sure people were | Improved. Cleanup also runs when a class ends. "Sure" is hidden for groups under three. |

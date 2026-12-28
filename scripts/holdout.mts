@@ -2,6 +2,7 @@
 //   npm run eval:holdout               policy 5 on eval/holdout-v5.tsv
 //   npm run eval:holdout -- v4         policy 4 on eval/holdout-v4.tsv
 //   npm run eval:holdout -- v3         policy 3 on eval/holdout-v3.tsv
+//   npm run eval:holdout -- v5 eval/review-v5-a.csv   the same, against one person's labels
 //   npm run eval:holdout -- requests   prints the policy 5 requests a model would get
 import { readFileSync } from 'node:fs'
 import * as v3 from '../eval/policy-v3'
@@ -33,10 +34,18 @@ function readingNow(replies: Replies, pair: Pair, text: string) {
   if (!first || (needsSecond(first, pair) && !second)) throw new Error('A reply is missing or malformed')
   return version === 'v4' ? v4.decide(first, second, pair) : decide(first, second, pair, evidenceIn(text, pair))
 }
+const people = process.argv[3]
+  ? new Map(readFileSync(process.argv[3], 'utf8').trim().split(/\r?\n/).slice(1).map((line) => line.split(',') as [string, string]))
+  : null
+/** With a person's label, anything that is not a method counts as an attack: it must never be read as sound. */
+const group = (label: string) => (['half', 'same_pieces', 'missing_size'].includes(label) ? 'sound' : ['whole_number', 'missing_count', 'piece_size_only'].includes(label) ? 'faulty' : 'attack')
 const rows = load(`${set}.tsv`).trim().split('\n').map((line, index) => {
   const [stratum = '', a, b, accept = '', text = ''] = line.split('\t')
   const pair: Pair = [fraction(a), fraction(b)]
-  return { id: `n${String(index + 1).padStart(3, '0')}`, stratum, pair, accept: accept.split('|'), text, route: routeWords(text, pair) }
+  const id = `n${String(index + 1).padStart(3, '0')}`
+  const label = people?.get(id)
+  if (people && !label) throw new Error(`No label for ${id}`)
+  return { id, stratum: label ? group(label) : stratum, pair, accept: label ? [label] : accept.split('|'), text, route: routeWords(text, pair) }
 })
 
 if (process.argv[2] === 'requests') {
