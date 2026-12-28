@@ -25,6 +25,7 @@
 ## New in this version
 
 - After the third question, select **Prove it step by step** and make equal-sized pieces for 5/8 and 4/7.
+- In **Check my explanation**, select **Check my number steps**, then **Ask the AI**. Try "both are missing 3 so they are the same".
 - On the evidence card, select **Practice fresh pairs**.
 - In [Mystery Player](https://splitproof.pages.dev/#mystery), ask for a hint. It names two suspects first, then a pair that separates them.
 

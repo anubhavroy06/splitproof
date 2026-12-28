@@ -1,5 +1,7 @@
 # SplitProof
 
+[![CI](https://github.com/anubhavroy06/splitproof/actions/workflows/ci.yml/badge.svg)](https://github.com/anubhavroy06/splitproof/actions/workflows/ci.yml)
+
 > They both got it right. Can you break one of their rules?
 
 **[Open SplitProof](https://splitproof.pages.dev/#demo)**. It needs no sign-up.
@@ -8,7 +10,7 @@
 
 A right answer can hide a rule that fails later. "Pick the fraction with the bigger numbers" works for 3/5 and 2/4, and then breaks.
 
-In SplitProof, learners in grades 5 to 7 find where it breaks. They change one number, predict the result, and look for the smallest change that makes two rules disagree. Then they explain why and compare three new pairs with no help. The evidence card keeps right answers and valid reasons separate.
+In SplitProof, learners in grades 5 to 7 find where it breaks. They change one number, predict the result, and look for the smallest change that makes two rules disagree. Then they explain why, and compare three new pairs with no help. The evidence card keeps right answers and valid reasons separate.
 
 | Place | What happens |
 | --- | --- |
@@ -44,11 +46,11 @@ npm run test:e2e
 
 ## How it works
 
-The app uses React, TypeScript and Vite. The optional class board uses a small API with Cloudflare Pages Functions and D1. The lesson needs neither. Exact integer arithmetic decides every comparison, and the report is built from committed answers. See [architecture](docs/architecture.md) and [test results](docs/verification.md).
+The app uses React, TypeScript and Vite. The class board and AI feedback are optional and use a small API with Cloudflare Pages Functions, D1 and Workers AI. The lesson works without them. Exact integer arithmetic decides every comparison, and the report is built from committed answers. See [architecture](docs/architecture.md) and [test results](docs/verification.md).
 
 ## Privacy and cost
 
-Lesson answers stay in page memory and disappear on reload. There are no accounts, cookies, analytics or requests to other companies. If a learner joins a class, their choice, confidence and selected reason are stored without a name until the teacher ends the class. A class closes after 24 hours. The guide's Privacy section gives the details. The web host may process ordinary request details, such as an IP address.
+Lesson answers stay in page memory and disappear on reload. There are no accounts, cookies or analytics. A learner's own words leave the page only if they choose **Ask the AI**. They then go to an AI on Cloudflare, and SplitProof does not save them. If a learner joins a class, their choice, confidence and selected reason are stored without a name until the teacher ends the class. A class closes after 24 hours. The guide's Privacy section gives the details. The web host may process ordinary request details, such as an IP address.
 
 The site runs on a free Cloudflare plan and needs no paid service. Free-plan terms can change.
 
@@ -73,7 +75,22 @@ These sources informed the design. They did not test SplitProof.
 
 ## AI Services
 
-The app offers optional AI feedback on written reasons. It runs only when a learner asks for it. The AI picks one of a few set replies, can be wrong, and never changes an answer or a score. See [the results](docs/evaluation.md#fifth-evaluation-policy-5) and the [upgrade record](docs/ai-upgrade-plan.md).
+**In the app.** Learners can ask for AI feedback on their own explanation. Code checks the numbers first. Two Cloudflare decision models then pick one of a few set replies. If they disagree, the reply says so or asks a question. The AI can be wrong, and it never changes an answer or a score.
+
+It failed its accuracy test three times before it passed. On 201 new explanations it called none of 76 sound ones faulty. See [the results](docs/evaluation.md#fifth-evaluation-policy-5) and the [upgrade record](docs/ai-upgrade-plan.md).
+
+**In making it.** SplitProof was built with help from an AI coding agent, working from the project owner's brief.
+
+## Project files
+
+| Folder | Holds |
+| --- | --- |
+| `src` | The app: maths, lesson text and screens |
+| `server`, `functions` | The small API for classes and AI feedback |
+| `migrations` | The class database |
+| `eval` | AI test explanations, saved replies and labels |
+| `tests`, `e2e` | Unit tests and browser tests |
+| `docs` | [Architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [test results](docs/verification.md) and the [judge guide](docs/judge-guide.md) |
 
 ## License
 
