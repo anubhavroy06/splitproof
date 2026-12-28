@@ -1,33 +1,31 @@
 # Verification
 
-Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `0cda6e33439d8b7d`, from commit [`943660e`](https://github.com/anubhavroy06/splitproof/commit/943660e2f1812720aa2bfcc35629b84ea2f1ee04). [`/release.json`](https://splitproof.pages.dev/release.json) shows both. Later changes to documents do not alter the build ID.
+Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `ccf6c9470c113baa`, from commit [`9976078`](https://github.com/anubhavroy06/splitproof/commit/99760783d663807397b2d56836e8dd09aca1226e). [`/release.json`](https://splitproof.pages.dev/release.json) shows what is live now.
 
 | Deployment | ID | Build |
 | --- | --- | --- |
-| Live | `9d5b48dc-ee37-48f2-b012-375a18c906f7` | `0cda6e33439d8b7d` |
-| Preview, same files | `28fc5f14-5617-4156-a28c-023b625bbd6c` | `0cda6e33439d8b7d` |
-| Before the AI fixes, to roll back to | `70926bfe-443a-4a11-bce9-3cc5d4fb762f` | `e9c3bef986266349` |
-| Upgrade before the last display fix | `4a5a67cc-74d3-4b52-adbd-6bdb0da4bf37` | `2734138e5a479b4e` |
+| Live | `354b643d-8e38-45d0-a40e-ec4668df0793` | `ccf6c9470c113baa` |
+| Preview, same files | `8e8908b7-e0fa-4c60-acb8-f33b61ea9f50` | `ccf6c9470c113baa` |
+| Before the redesign, to roll back to | `9d5b48dc-ee37-48f2-b012-375a18c906f7` | `0cda6e33439d8b7d` |
+| Before the AI fixes | `70926bfe-443a-4a11-bce9-3cc5d4fb762f` | `e9c3bef986266349` |
 | Before the upgrade | `44d21e4b-7062-4ac6-b2f7-1e1857cbaf2a` | `dedfdf8d15135f52` |
 
 ## Results
 
-| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52192974168) | Preview | Live site |
+| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52249278129) | Preview | Live site |
 | --- | --- | --- | --- | --- |
 | Types and lint | Pass | Pass | – | – |
-| Unit, API and component tests | 322 passed | Pass | – | – |
+| Unit, API and component tests | 386 passed | Pass | – | – |
 | Independent check of all four rules | 4,356 pairs | Pass | – | – |
-| Browser tests | 89 passed | Pass | 84 passed, 5 failed | 89 passed |
+| Browser tests | 91 passed | Pass | 86 passed, 5 failed | 91 passed |
 | Published files match the build | – | – | 18 of 18 | 18 of 18 |
-| Dependency audit | 0 known issues | Pass | – | – |
-
-The speed figures below were measured on build `2734138e5a479b4e`. The live build has changed little since: one style rule, AI wording and server rules that are switched off.
+| Dependency audit | – | Pass | – | – |
 
 The five preview failures are the class tests that need a server. Previews have no database, so classes are off there. The same tests passed locally, in CI and on the live site.
 
 The live site has AI feedback switched off. It passed its last [accuracy test](evaluation.md#fifth-evaluation-policy-5), but two qualified people still have to check the labels.
 
-The AI path was also run on Cloudflare in a temporary preview, since deleted. It used 11 fixed sentences and a stand-in for the database. Eight reached a model and three were answered by code. Every reply was the expected one, in 0.1 to 0.6 seconds.
+The path to the AI was last run on Cloudflare with policy 4, in a temporary preview, since deleted. It used 11 fixed sentences and a stand-in for the database. Every reply was the expected one, in 0.1 to 0.6 seconds. Policy 5 asks the models the same questions, but it has not been run there.
 
 The browser tests cover:
 
@@ -43,7 +41,7 @@ The browser tests cover:
 
 ## Class load
 
-`scripts/load-test.mjs` ran invented classes on a local copy of this version. Every learner voted twice.
+`scripts/load-test.mjs` ran invented classes on a local copy of build `2734138e5a479b4e`. The class server has not changed since. Every learner voted twice.
 
 | Learners | Classes at once | Errors |
 | --- | --- | --- |
@@ -56,14 +54,14 @@ A separate API test ran five classes of 60 at once and kept every vote in its ow
 
 ## Speed
 
-One phone-sized lab setup was used: 1.6 Mbit/s, 150 ms delay and a 4× slower processor. This is not user data.
+One phone-sized lab setup was used: 1.6 Mbit/s, 150 ms delay and a 4× slower processor. It ran three times on the live site. This is not user data.
 
 | Measure | Result | Target |
 | --- | --- | --- |
-| Transferred on first load | 183 kB | 220 kB or less |
+| Transferred on first load | 187 kB | 220 kB or less |
 | Largest content shown | about 1.1 s | under 2 s |
-| Layout shift | 0.001 | under 0.05 |
-| Slowest interaction | 64 ms | under 200 ms |
+| Layout shift | 0.0004 | under 0.05 |
+| Slowest interaction | 64 to 88 ms | under 200 ms |
 
 ## Problems found and fixed
 
