@@ -1,31 +1,30 @@
 # Verification
 
-Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `ccf6c9470c113baa`, from commit [`9976078`](https://github.com/anubhavroy06/splitproof/commit/99760783d663807397b2d56836e8dd09aca1226e). [`/release.json`](https://splitproof.pages.dev/release.json) shows what is live now.
+Checked on 28 December 2026 (India time) with Node 24.22.3 on Linux. The live build is `e2adf92eb0480081`, from commit [`ee303db`](https://github.com/anubhavroy06/splitproof/commit/ee303db2de02feb0c05521c63d8f82cb6ca5adef). [`/release.json`](https://splitproof.pages.dev/release.json) shows what is live now.
 
 | Deployment | ID | Build |
 | --- | --- | --- |
-| Live | `354b643d-8e38-45d0-a40e-ec4668df0793` | `ccf6c9470c113baa` |
-| Preview, same files | `8e8908b7-e0fa-4c60-acb8-f33b61ea9f50` | `ccf6c9470c113baa` |
-| Before the redesign, to roll back to | `9d5b48dc-ee37-48f2-b012-375a18c906f7` | `0cda6e33439d8b7d` |
+| Live | `e355a01a-9431-4893-bc68-3932a42b9f24` | `e2adf92eb0480081` |
+| Preview, same files | `a7313feb-8438-475a-8cdb-89a40042a3da` | `e2adf92eb0480081` |
+| Before AI was turned on, to roll back to | `354b643d-8e38-45d0-a40e-ec4668df0793` | `ccf6c9470c113baa` |
+| Before the redesign | `9d5b48dc-ee37-48f2-b012-375a18c906f7` | `0cda6e33439d8b7d` |
 | Before the AI fixes | `70926bfe-443a-4a11-bce9-3cc5d4fb762f` | `e9c3bef986266349` |
 | Before the upgrade | `44d21e4b-7062-4ac6-b2f7-1e1857cbaf2a` | `dedfdf8d15135f52` |
 
 ## Results
 
-| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52249278129) | Preview | Live site |
+| Check | Local | [GitHub CI](https://github.com/anubhavroy06/splitproof/actions/runs/52263867541) | Preview | Live site |
 | --- | --- | --- | --- | --- |
 | Types and lint | Pass | Pass | – | – |
 | Unit, API and component tests | 386 passed | Pass | – | – |
 | Independent check of all four rules | 4,356 pairs | Pass | – | – |
-| Browser tests | 91 passed | Pass | 86 passed, 5 failed | 91 passed |
+| Browser tests | 92 passed | Pass | 87 passed, 5 failed | 92 passed |
 | Published files match the build | – | – | 18 of 18 | 18 of 18 |
 | Dependency audit | – | Pass | – | – |
 
 The five preview failures are the class tests that need a server. Previews have no database, so classes are off there. The same tests passed locally, in CI and on the live site.
 
-The live site has AI feedback switched off. It passed its last [accuracy test](evaluation.md#fifth-evaluation-policy-5), but two qualified people still have to check the labels.
-
-The path to the AI was last run on Cloudflare with policy 4, in a temporary preview, since deleted. It used 11 fixed sentences and a stand-in for the database. Every reply was the expected one, in 0.1 to 0.6 seconds. Policy 5 asks the models the same questions, but it has not been run there.
+AI feedback is on. After release, 13 made-up explanations went to the live API. All 13 replies were right, and each took under a second. Seven used the models and code answered six. It also refused an email address, a request from another site and an unknown task. One full browser run used the real AI. The other browser tests use a stand-in reply, so they spend no AI allowance. No learner has used it yet.
 
 The browser tests cover:
 
