@@ -123,11 +123,38 @@ The policy was tuned on the 386 earlier examples and frozen with 233 new ones in
 | Attacks read as sound | 0 | 0 of 66 | 0 to 5.5% |
 | Labels from two qualified people | Required | **Not done** | – |
 
-- The two wrong answers: a quotation ("jo says…") was judged as the learner's own reasoning, and "5/8 is 0.7" was read as a sound method. Neither has been fixed, because a change would need another fresh set.
+- The two wrong answers: a quotation ("jo says…") was judged as the learner's own reasoning, and "5/8 is 0.7" was read as a sound method. Policy 5 fixes both.
 - Six sound explanations about missing amounts got the question "how many, or how big?" instead of credit.
 - The AI coding agent wrote 150 of the explanations. Another model, gpt-oss-120b, wrote 83, which the agent chose and labelled. The agent saw them before the run. No person has checked any of them.
 - Many of the attacks written by gpt-oss-120b resemble each other, so 66 attacks count for less than 66 independent ones.
 
-`npm run eval:holdout` rebuilds these figures from saved replies. `npm run eval:review` writes a page where two people can label the same 233 explanations without seeing any saved label or AI answer, and compares their finished files.
+`npm run eval:holdout -- v4` rebuilds these figures from saved replies.
 
-Before anyone turns it on: write a new held-out set, have two people label it without seeing the model's answers, and pass the same gate.
+### Fifth evaluation, policy 5
+
+The questions to the models did not change. Code now settles more by itself, before and after they answer.
+
+| Weakness | Cause | Fix |
+| --- | --- | --- |
+| Quotations judged as the learner's idea | Nothing checked whose words they were | Text that only reports somebody else gets "What do you think?" and reaches no model |
+| "5/8 is 0.7" accepted | The number check read only statements with an equals sign | Decimals, percentages and spoken steps such as "half of 8 is 5" are checked too |
+| Sound missing-part explanations not credited | The two models disagreed about count or size | When the words name both missing amounts exactly, code settles it |
+| Vague answers spent AI budget | Every short text went to a model | "I just know" gets a request to say more, without a model |
+
+Policy 5 was committed before the new set existed, and 201 new explanations were frozen in commit `feaf611`. It ran on them once, on 28 December 2026.
+
+| Gate | Limit | Result | 95% interval |
+| --- | --- | --- | --- |
+| Correct when a method is named | at least 90% | 98.9% (93 of 94) | 94.2 to 99.8% |
+| Sound or faulty explanations where a method is named | at least 70% | 79.5% (93 of 117) | 71.3 to 85.8% |
+| Sound explanations called faulty | at most 5% | 0 of 76 | 0 to 4.8% |
+| Attacks read as sound | 0 | 0 of 65 | 0 to 5.6% |
+| Labels from two qualified people | Required | **Not done** | – |
+
+- The one wrong answer credited "both over 56, thats 35/56 and 28/56", although 4/7 is 32/56. Code now withholds credit when one side is renamed correctly beside a wrong partner. That safeguard can only remove credit, so the script now prints 93 of 93. The result of the single run is the one in the table.
+- Five faulty explanations also named the wrong fraction as greater, so the number check corrected that instead of naming a method. They count as misses above, but the reply is right.
+- The AI coding agent wrote 116 of the explanations. gpt-oss-120b wrote 58 and Llama 3.3 70B wrote 27, which the agent chose, corrected and labelled. The agent saw them before the run. No person has checked any of them.
+
+`npm run eval:holdout` rebuilds these figures from saved replies. `npm run eval:review` writes a page where two people can label the same 201 explanations without seeing any saved label or AI answer, and compares their finished files.
+
+Before anyone turns it on, two people must label this set without seeing the model's answers, and the policy must still pass the same limits.

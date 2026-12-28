@@ -166,6 +166,11 @@ describe('naming both missing parts', () => {
 
 describe('naming both amounts in a comparable form', () => {
   it.each(['35/56 and 32/56', '0.625 beats 0.571', '62.5% against 57%', '.62 and .57', '35/56 against 8/14, no, 32/56'])('is seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBe('values'))
-  it.each(['5/8 and 4/7', '0.6 and 0.5', '35/56 and 30/56', '35/56', '62.5% and 4/7'])('is not seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBeNull())
+  it.each(['5/8 and 4/7', '0.6 and 0.5', '35/56', '62.5% and 4/7'])('is not seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBeNull())
   it('reads spoken percents', () => expect(evidenceIn('fifty percent against sixty percent', [{ n: 3, d: 5 }, { n: 2, d: 4 }])).toBe('values'))
+})
+
+describe('one side renamed correctly beside a wrong partner', () => {
+  it.each(['both over 56, thats 35/56 and 28/56', '32/56 beats 30/56'])('is a conflict in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBe('conflict'))
+  it.each(['35/56 and 32/56', '35/56 is filled so 21/56 is missing', '35/56', '30/56 and 28/56'])('is no conflict in “%s”', (text) => expect(evidenceIn(text, PAIR)).not.toBe('conflict'))
 })

@@ -133,8 +133,8 @@ export function weigh({ ranked, missingSize, about }: Reading, pair: Fractions):
 /** Whether a second reading could still change what is said. */
 export const needsSecond = (first: Reading, pair: Fractions): boolean => first.about < THRESHOLDS.about && weigh(first, pair) !== 'none'
 
-/** What code found in the words: the size of both missing parts, or both amounts in a form that compares directly. */
-type Evidence = 'gaps' | 'values' | null
+/** What code found in the words: the size of both missing parts, or both amounts in a form that compares directly, or one of them beside a wrong partner. */
+type Evidence = 'gaps' | 'values' | 'conflict' | null
 
 /**
  * Naming a method, sound or faulty, takes two readings that point the same way. One of them may be unclear, but neither
@@ -143,6 +143,12 @@ type Evidence = 'gaps' | 'values' | null
  * words naming both missing amounts cannot be a bare count.
  */
 export function decide(first: Reading | null, second: Reading | null, pair: Fractions, evidence: Evidence): Judgement {
+  const judged = agree(first, second, pair, evidence)
+  // A sound method with a wrong amount in it earns no credit.
+  return evidence === 'conflict' && SOUND.includes(judged as MethodId) ? 'unsure' : judged
+}
+
+function agree(first: Reading | null, second: Reading | null, pair: Fractions, evidence: Evidence): Judgement {
   if (first && !needsSecond(first, pair)) return weigh(first, pair)
   if (!first || !second || second.about >= THRESHOLDS.about) return 'unsure'
   const [one, two] = [weigh(first, pair), weigh(second, pair)]

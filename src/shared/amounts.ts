@@ -36,8 +36,8 @@ function amountsIn(text: string) {
   return { fractions, decimals }
 }
 
-/** Exact evidence in the words themselves. `gaps` is the size of both missing parts, `values` is both amounts in a form that compares directly. */
-export type Evidence = 'gaps' | 'values' | null
+/** Exact evidence in the words themselves. `gaps` is the size of both missing parts, `values` is both amounts in a form that compares directly, `conflict` is one of them beside a wrong partner. */
+export type Evidence = 'gaps' | 'values' | 'conflict' | null
 
 /**
  * Code can be certain of something a model can only guess: which amounts the words name.
@@ -52,5 +52,10 @@ export function evidenceIn(text: string, pair: Pair): Evidence {
   const [a, b] = pair
   if (decimals.some((one) => shows(one, a)) && decimals.some((one) => shows(one, b))) return 'values'
   const shared = fractions.some((one) => same(one, a) && fractions.some((two) => two.d === one.d && same(two, b)))
-  return a.d !== b.d && !same(a, b) && shared ? 'values' : null
+  if (a.d === b.d || same(a, b)) return null
+  if (shared) return 'values'
+  // "both over 56, that's 35/56 and 28/56" renames one side correctly and gets the other wrong.
+  const renamed = fractions.filter(({ d }) => d > 0 && d !== a.d && d !== b.d && d % a.d === 0 && d % b.d === 0)
+  const known = (one: Fraction) => [a, b, ...gaps].some((amount) => same(one, amount))
+  return renamed.some((one) => same(one, a) || same(one, b)) && renamed.some((one) => !known(one)) ? 'conflict' : null
 }

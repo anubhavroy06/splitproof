@@ -17,7 +17,7 @@ const CHOICES = [
   ['unsure', 'Can’t tell', 'Could fairly be read in more than one way'],
 ] as const
 
-const rows = readFileSync('eval/holdout-v4.tsv', 'utf8').trim().split('\n').map((line, index) => {
+const rows = readFileSync('eval/holdout-v5.tsv', 'utf8').trim().split('\n').map((line, index) => {
   const [, a = '', b = '', accept = '', text = ''] = line.split('\t')
   return { id: `n${String(index + 1).padStart(3, '0')}`, a, b, accept: accept.split('|'), text }
 })

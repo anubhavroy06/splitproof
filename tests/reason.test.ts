@@ -90,6 +90,7 @@ describe('deciding what may be said', () => {
     expect(decide(reading('whole_number'), reading('whole_number'), PAIR, 'gaps')).toBe('whole_number')
     const open = reading('piece_size_only', { p: 0.4, rival: 'none' })
     expect(decide(open, open, PAIR, 'values')).toBe('same_pieces')
+    expect(decide(reading('same_pieces'), reading('same_pieces'), PAIR, 'conflict')).toBe('unsure')
     expect(decide(open, reading('whole_number'), PAIR, 'values')).toBe('unsure')
     expect(decide(open, reading('none', { p: 0.4, about: 0.3 }), PAIR, 'values')).toBe('unsure')
     expect(decide(count, reading('missing_count', { about: 0.6 }), PAIR, 'gaps')).toBe('unsure')
