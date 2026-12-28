@@ -1,5 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types'
 import { REASON_TASKS, parseReason, type ReasonReply } from '../src/shared/api'
+import { evidenceIn } from '../src/shared/amounts'
 import { routeWords } from '../src/shared/route'
 import { isStopped, reserve, settle, stopForToday, worstCase } from './budget'
 import type { DecisionModel } from './env'
@@ -87,5 +88,5 @@ export async function handleReason({ request, db, ai, secret, now, gateway, time
   if ('failure' in first) throw resting()
   const second = needsSecond(first.reading, pair) ? await run('second') : null
   if (second && 'failure' in second) throw resting()
-  return reply({ source: 'model', feedback: decide(first.reading, second?.reading ?? null, pair), claim: null })
+  return reply({ source: 'model', feedback: decide(first.reading, second?.reading ?? null, pair, evidenceIn(text, pair)), claim: null })
 }

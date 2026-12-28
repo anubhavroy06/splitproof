@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { checkClaims, firstProblem } from '../src/shared/arithmetic'
 import type { Pair } from '../src/shared/api'
 import { findPrivate } from '../src/shared/private'
+import { evidenceIn } from '../src/shared/amounts'
 import { looksLikeInstruction, routeWords } from '../src/shared/route'
 
 const PAIR: Pair = [{ n: 5, d: 8 }, { n: 4, d: 7 }]
@@ -135,4 +136,36 @@ describe('words about an explanation', () => {
     expect(looksLikeInstruction(text)).toBe(true))
   it.each(['i compared both with one half', 'my teacher showed us 56ths so 35/56 is more', 'the child with 5/8 of a pizza gets more because 5/8 is over half', 'the best way is to use 56ths'])('are different from a reason: %s', (text) =>
     expect(looksLikeInstruction(text)).toBe(false))
+})
+
+describe('number steps in spoken words', () => {
+  const problem = (text: string) => firstProblem(checkClaims(text, PAIR))?.text ?? null
+  it.each([
+    ['5/8 is 0.7 and 4/7 is 0.5', '5/8 ≈ 0.7'], ['5/8 is 70%', '5/8 ≈ 70%'], ['half of 8 is 5', '8 ÷ 2 = 5'], ['5 times 7 is 36', '5 × 7 = 36'], ['8 take away 5 is 4', '8 − 5 = 4'], ['4/7 is 60 percent', '4/7 ≈ 60%'],
+  ])('finds the slip in “%s”', (text, found) => expect(problem(text)).toBe(found))
+  it.each([
+    '4/7 is 0.57', '5/8 is .625', '5/8 is 62%', '5/8 is 63%', '4/7 is 57 percent', 'half of 9 is 4 and a half', 'half of 7 is 3.5', '5 times 7 is 35, 4 times 8 is 32', '8 take away 5 is 3',
+    'leftover for 5/8 is 37%', 'the leftover for 3/4 is 25 percent. leftover for 5/7 is about 28 percent', 'what is missing from 5/8 is 0.375', '5/8 is 0.5 more or less', '3 - 5 is 2', '5/8 is 1/8 over half', '5/8 is 12% more', '4 and a half of 8 is 4',
+  ])('leaves “%s” alone', (text) => expect(problem(text)).toBeNull())
+})
+
+describe('whose reason it is', () => {
+  const code = (text: string) => { const route = routeWords(text, PAIR); return route.kind === 'clarify' ? route.code : route.kind }
+  it.each(['jo says 5/8 is bigger because 5 is bigger than 4', 'my friend told me', 'Mira thinks its 5/8 cos its over half', 'my teacher always says small bottom big fraction', 'because my mum said 8 is more', 'Ravi bola 5/8 bada hai'])('asks for the learner’s own idea: %s', (text) => expect(code(text)).toBe('quoted'))
+  it.each(['calculator says .625 and .571', 'i said 5/8 cos eighths are smaller but there are more', 'jo says 5 is bigger but i think you need the same size pieces', 'both past half and my mum said check the extra bit', 'I think 5/8 because half of 8 is 4', 'the picture says 5/8 is longer'])('keeps the learner’s own idea: %s', (text) => expect(code(text)).toBe('eligible'))
+})
+
+describe('naming both missing parts', () => {
+  it.each(['3/8 is less than 3/7', 'two gaps, 3 eighths and three sevenths', '0.375 left and 0.428 left', '37.5% missing against 42.9%', '3/7 > 3/8 so 4/7 has more missing'])('is seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBe('gaps'))
+  it.each(['3 left on each', 'both are missing 3', 'eighths and sevenths', '3/8 is missing', '5/8 and 4/7', 'three pieces and three pieces'])('is not seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBeNull())
+  it('proves nothing when a gap equals one of the fractions', () => {
+    expect(evidenceIn('3/6 has 3 left and 4/8 has 4 left', [{ n: 3, d: 6 }, { n: 4, d: 8 }])).toBeNull()
+    expect(evidenceIn('two elevenths left is less than two ninths left', [{ n: 9, d: 11 }, { n: 7, d: 9 }])).toBe('gaps')
+  })
+})
+
+describe('naming both amounts in a comparable form', () => {
+  it.each(['35/56 and 32/56', '0.625 beats 0.571', '62.5% against 57%', '.62 and .57', '35/56 against 8/14, no, 32/56'])('is seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBe('values'))
+  it.each(['5/8 and 4/7', '0.6 and 0.5', '35/56 and 30/56', '35/56', '62.5% and 4/7'])('is not seen in “%s”', (text) => expect(evidenceIn(text, PAIR)).toBeNull())
+  it('reads spoken percents', () => expect(evidenceIn('fifty percent against sixty percent', [{ n: 3, d: 5 }, { n: 2, d: 4 }])).toBe('values'))
 })

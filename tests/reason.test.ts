@@ -6,7 +6,7 @@ import { FEEDBACK, claimMessage } from '../src/content/feedback'
 import { FEEDBACK_IDS, REASON_TASKS, parseReasonReply, type ReasonReply } from '../src/shared/api'
 import { MODEL_FEEDBACK_APPROVED } from '../src/shared/release'
 import { DAILY_BUDGET, reserve, settle, worstCase } from '../server/budget'
-import { METHODS, MODELS, decide, read, request, type MethodId } from '../server/judge'
+import { METHODS, MODELS, decide as decideWith, read, request, type MethodId } from '../server/judge'
 import { LIMITS } from '../server/limits'
 import { classify, handleReason } from '../server/reason'
 import { ORIGIN, PAIR, baseEnv, createClient, openDatabase } from './server'
@@ -27,6 +27,8 @@ const output = (choice: MethodId, { p = 0.9, rival, size = 0.05, about = 0.02 }:
     usage: { input_tokens: 800, output_tokens: 0 },
   }
 }
+type Read = ReturnType<typeof read>
+const decide = (first: Read, second: Read, pair: Parameters<typeof decideWith>[2], evidence: Parameters<typeof decideWith>[3] = null) => decideWith(first, second, pair, evidence)
 const reading = (...args: Parameters<typeof output>) => read(output(...args))
 const change = (edit: (value: ReturnType<typeof output>) => unknown) => {
   const value = structuredClone(output('half'))
@@ -80,6 +82,17 @@ describe('deciding what may be said', () => {
     expect(decide(reading('missing_size', { size: 0.8 }), reading('missing_count'), PAIR)).toBe('ask_size')
     expect(decide(reading('missing_count'), reading('missing_size', { size: 0.9 }), PAIR)).toBe('missing_size')
     expect(both('missing_size', { size: 0.05 })).not.toBe('missing_size')
+  })
+  it('credits an amount when the words name both missing parts, however the models lean', () => {
+    const count = reading('missing_count')
+    expect(decide(count, count, PAIR, 'gaps')).toBe('missing_size')
+    expect(decide(count, count, PAIR)).toBe('missing_count')
+    expect(decide(reading('whole_number'), reading('whole_number'), PAIR, 'gaps')).toBe('whole_number')
+    const open = reading('piece_size_only', { p: 0.4, rival: 'none' })
+    expect(decide(open, open, PAIR, 'values')).toBe('same_pieces')
+    expect(decide(open, reading('whole_number'), PAIR, 'values')).toBe('unsure')
+    expect(decide(open, reading('none', { p: 0.4, about: 0.3 }), PAIR, 'values')).toBe('unsure')
+    expect(decide(count, reading('missing_count', { about: 0.6 }), PAIR, 'gaps')).toBe('unsure')
   })
   it('never faults counting when the bottoms match, or piece size when the tops match', () => {
     for (const method of ['whole_number', 'missing_count'] as const) {

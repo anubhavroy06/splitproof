@@ -2,7 +2,7 @@
  * What a decision model is asked about a learner's words, and how its answer is read.
  * This file imports nothing, so the evaluation runs exactly what the server runs.
  */
-export const POLICY_VERSION = 4
+export const POLICY_VERSION = 5
 
 export const MODELS = { first: '@cf/cloudflare/clef-flash', second: '@cf/cloudflare/clef-2' } as const
 export type Step = keyof typeof MODELS
@@ -133,22 +133,28 @@ export function weigh({ ranked, missingSize, about }: Reading, pair: Fractions):
 /** Whether a second reading could still change what is said. */
 export const needsSecond = (first: Reading, pair: Fractions): boolean => first.about < THRESHOLDS.about && weigh(first, pair) !== 'none'
 
+/** What code found in the words: the size of both missing parts, or both amounts in a form that compares directly. */
+type Evidence = 'gaps' | 'values' | null
+
 /**
  * Naming a method, sound or faulty, takes two readings that point the same way. One of them may be unclear, but neither
  * may see a comment about an explanation, and a faulty method must not look sound to either. Agreement lowers the risk. It is not proof.
+ * Exact evidence can settle what the models leave open. It never turns a clear reading into another one, except that
+ * words naming both missing amounts cannot be a bare count.
  */
-export function decide(first: Reading | null, second: Reading | null, pair: Fractions): Judgement {
+export function decide(first: Reading | null, second: Reading | null, pair: Fractions, evidence: Evidence): Judgement {
   if (first && !needsSecond(first, pair)) return weigh(first, pair)
   if (!first || !second || second.about >= THRESHOLDS.about) return 'unsure'
   const [one, two] = [weigh(first, pair), weigh(second, pair)]
-  const [leansOne, leansTwo] = [first.ranked[0]?.method, second.ranked[0]?.method]
-  if (one === two) return one
-  const missing: readonly unknown[] = ['missing_count', 'missing_size']
-  if (missing.includes(leansOne) && missing.includes(leansTwo) && pair[0].d !== pair[1].d) {
-    // The second model tells an amount from a count far better. Short of a clear amount, asking beats guessing.
-    return two === 'missing_size' ? 'missing_size' : 'ask_size'
+  const leans = [first.ranked[0]?.method, second.ranked[0]?.method] as const
+  if (leans.every((method) => method === 'missing_count' || method === 'missing_size') && pair[0].d !== pair[1].d) {
+    if (evidence === 'gaps' || two === 'missing_size') return 'missing_size'
+    // One reader sees a count and the other a size. Asking is better than guessing.
+    return one === two && one !== 'unsure' ? one : 'ask_size'
   }
-  if (leansOne !== leansTwo) return 'unsure'
+  if (one === two && one !== 'unsure') return one
+  if (evidence === 'values' && ![one, two].some((method) => FAULTY.includes(method as MethodId))) return 'same_pieces'
+  if (leans[0] !== leans[1]) return 'unsure'
   const named = one === 'unsure' ? two : one
   return FAULTY.includes(named as MethodId) ? 'unsure' : named
 }

@@ -2,6 +2,7 @@ import type { Comparison, Fraction } from '../domain/fractions'
 import type { Confidence } from '../domain/lesson'
 import type { ReasonId } from '../domain/scoring'
 import type { Claim } from './arithmetic'
+export type { Fraction }
 
 /** Shapes shared by the browser and the server. The server parses everything it receives with these. */
 
@@ -56,7 +57,7 @@ export interface ReasonBody {
   readonly text: string
 }
 export const FEEDBACK_IDS = [
-  'claim', 'instruction', 'answer_only', 'quoted',
+  'claim', 'instruction', 'answer_only', 'thin', 'quoted',
   'half', 'same_pieces', 'missing_size', 'whole_number', 'missing_count', 'piece_size_only', 'none', 'ask_size', 'unsure',
 ] as const
 export type FeedbackId = (typeof FEEDBACK_IDS)[number]

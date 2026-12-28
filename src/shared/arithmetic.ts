@@ -67,7 +67,23 @@ const PHRASES: readonly (readonly [RegExp, string])[] = [
   [/(?<=[\d%)])\s+(?:equals|is\s+equal\s+to|is\s+the\s+same\s+as)\s+(?=[\d.(])/gi, ' = '],
 ]
 
-const IS_SAME = /(?<![\d./])(\d{1,9})\/(\d{1,9})\s+is\s+(\d{1,9})\/(\d{1,9})(?=\s*(?:$|[.,;!?\n]|(?:and|so|but|because|cos|cuz|which)\b))/gi
+
+const ENDS = String.raw`(?=\s*(?:$|[.,;!?\n](?!\d)|(?:and(?!\s+a\b)|so|but|because|cos|cuz|which|while|whereas|then)\b))`
+/** A claim about a fraction starts a clause. In "the leftover for 3/4 is 25%", the number belongs to the leftover. */
+const STARTS = String.raw`(?<=^|[.,;!?\n]\s*|\b(?:and|so|but|because|cos|cuz|since|as|that|then|think|know|cause)\s+)`
+const GAP_BEFORE = /\b(?:left|leftovers?|missing|remain\w*|gaps?|short|empty|blank|unshaded|uncovered|not|away|need\w*)\b[^.;!?\n]*$/i
+/** In a sentence, "is" before a decimal means about. Learners say "4/7 is 0.57", and that is right to two places. */
+const IS_DECIMAL = new RegExp(String.raw`${STARTS}(\d{1,9}\/\d{1,9})\s+(?:is|was|makes|comes\s+to)\s+((?:0?\.\d{1,8}|\d{1,3}(?:\.\d{1,6})?\s*%))${ENDS}`, 'gi')
+const IS_SAME = new RegExp(String.raw`${STARTS}(\d{1,9})\/(\d{1,9})\s+is\s+(\d{1,9})\/(\d{1,9})${ENDS}`, 'gi')
+const SPOKEN: readonly (readonly [RegExp, string])[] = [
+  [/(?<=\d)\s+(?:times|multiplied\s+by)\s+(?=\d)/gi, ' * '],
+  [/(?<=\d)\s+(?:take\s+away|minus|subtract)\s+(?=\d)/gi, ' - '],
+  [/(?<=\d)\s+(?:plus|add)\s+(?=\d)/gi, ' + '],
+  [/(?<=\d)\s+divided\s+by\s+(?=\d)/gi, ' : '],
+  [/(?<=(?<![\d./])\d{1,9})\s+percent\b/gi, '%'],
+]
+const HALF_OF = new RegExp(String.raw`\bhalf\s+of\s+(\d{1,9})\s+is\s+(\d{1,9}(?:\.\d{1,4})?)${ENDS}`, 'gi')
+const SUM_IS = new RegExp(String.raw`(?<![\d./*:+-]\s?)(\d{1,9})\s*([-+*:])\s*(\d{1,9})\s+(?:is|makes|equals)\s+(\d{1,9}(?:\.\d{1,6})?)${ENDS}`, 'gi')
 
 const TOKEN = new RegExp(
   [
@@ -102,9 +118,15 @@ function normalize(text: string): string {
     .replace(/(?<!\d):/g, ' ')
     .replace(/÷/g, ':')
   for (const [words, sign] of PHRASES) clean = clean.replace(words, sign)
+  for (const [words, sign] of SPOKEN) clean = clean.replace(words, sign)
+  clean = clean
+    .replace(IS_DECIMAL, (whole, side: string, value: string, at: number, all: string) => (GAP_BEFORE.test(all.slice(0, at)) ? whole : `${side} ≈ ${value}`))
+    .replace(HALF_OF, '$1 : 2 = $2')
+    // "3 - 5 is 2" gives the difference and means no harm, so it is left alone.
+    .replace(SUM_IS, (whole, a: string, sign: string, b: string, c: string) => (sign === '-' && Number(a) < Number(b) ? whole : `${a} ${sign} ${b} = ${c}`))
   // "5/8 is 30/56" means equals only when the second bottom number is a multiple of the first. "5/8 is 3/8 away" does not.
-  clean = clean.replace(IS_SAME, (whole, a: string, b: string, c: string, d: string) =>
-    Number(b) > 0 && Number(d) > Number(b) && Number(d) % Number(b) === 0 ? `${a}/${b} = ${c}/${d}` : whole)
+  clean = clean.replace(IS_SAME, (whole, a: string, b: string, c: string, d: string, at: number, all: string) =>
+    !GAP_BEFORE.test(all.slice(0, at)) && Number(b) > 0 && Number(d) > Number(b) && Number(d) % Number(b) === 0 ? `${a}/${b} = ${c}/${d}` : whole)
   return clean
 }
 
@@ -260,7 +282,7 @@ function cleanBefore(tokens: readonly Token[], start: number): boolean {
       // "- 5/8 = 35/56" on its own line is a list, not a subtraction.
       return before.text === '-' && (start === 1 || tokens[start - 2]?.type === 'end') && (tokens[start] as Token).spaced
     case 'word':
-      return (tokens[start] as Token).spaced && !/^of$/i.test(before.text)
+      return (tokens[start] as Token).spaced && !/^(?:of|for|from|after|left)$/i.test(before.text)
     case 'comma':
       return (tokens[start] as Token).spaced
     case 'open': {

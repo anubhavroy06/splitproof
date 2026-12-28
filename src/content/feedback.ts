@@ -6,6 +6,7 @@ import type { PrivateKind } from '../shared/private'
 export const FEEDBACK: Readonly<Record<Exclude<FeedbackId, 'claim'>, string>> = {
   instruction: 'This reads like a note to a computer, so SplitProof did not check it. How would you explain your answer to a friend?',
   answer_only: 'That is your answer. What makes it true? Try the size of the pieces, or how far each one is from one half.',
+  thin: 'Tell me a little more. What did you do with the two fractions, and what did it show?',
   quoted: 'You wrote what someone else says, or what would happen if something were true. What do you think, and why?',
   half: 'This sounds like comparing with one half, and that can settle it. Can you show it a second way?',
   same_pieces: 'This sounds like making the pieces the same size, and that can settle it. Can you show it a second way?',

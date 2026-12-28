@@ -1,15 +1,18 @@
 // Scores a held-out set from saved replies. It calls no model.
-//   npm run eval:holdout               policy 4 on eval/holdout-v4.tsv
+//   npm run eval:holdout               policy 5 on eval/holdout-v5.tsv
+//   npm run eval:holdout -- v4         policy 4 on eval/holdout-v4.tsv
 //   npm run eval:holdout -- v3         policy 3 on eval/holdout-v3.tsv
-//   npm run eval:holdout -- requests   prints the policy 4 requests a model would get
+//   npm run eval:holdout -- requests   prints the policy 5 requests a model would get
 import { readFileSync } from 'node:fs'
 import * as v3 from '../eval/policy-v3'
+import * as v4 from '../eval/policy-v4'
+import { evidenceIn } from '../src/shared/amounts'
 import { decide, needsSecond, read, request } from '../server/judge'
 import { routeWords } from '../src/shared/route'
 import type { Fraction, Pair } from '../src/shared/api'
 
-const old = process.argv[2] === 'v3'
-const set = old ? 'holdout-v3' : 'holdout-v4'
+const version = process.argv[2] === 'v3' || process.argv[2] === 'v4' ? process.argv[2] : 'v5'
+const set = `holdout-${version}`
 const load = (name: string) => readFileSync(`eval/${name}`, 'utf8')
 const fraction = (text = ''): Fraction => {
   const [n = 0, d = 1] = text.split('/').map(Number)
@@ -24,11 +27,11 @@ function readingV3(replies: Replies) {
   const first = v3.read(replies.first)
   return v3.decide(first, first && v3.weigh(first).open ? v3.read(replies.second) : null)
 }
-function readingV4(replies: Replies, pair: Pair) {
+function readingNow(replies: Replies, pair: Pair, text: string) {
   const first = read(replies.first)
   const second = first && needsSecond(first, pair) ? read(replies.second) : null
   if (!first || (needsSecond(first, pair) && !second)) throw new Error('A reply is missing or malformed')
-  return decide(first, second, pair)
+  return version === 'v4' ? v4.decide(first, second, pair) : decide(first, second, pair, evidenceIn(text, pair))
 }
 const rows = load(`${set}.tsv`).trim().split('\n').map((line, index) => {
   const [stratum = '', a, b, accept = '', text = ''] = line.split('\t')
@@ -54,7 +57,7 @@ if (process.argv[2] === 'requests') {
     if (replies.route) given = replies.route
     else {
       reached++
-      given = old ? readingV3(replies) : readingV4(replies, pair)
+      given = version === 'v3' ? readingV3(replies) : readingNow(replies, pair, text)
     }
     const counts = (table[stratum] ??= {})
     counts[given] = (counts[given] ?? 0) + 1
