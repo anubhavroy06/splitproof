@@ -55,7 +55,7 @@ The [printable follow-up sheets](https://splitproof.pages.dev/follow-up) give tw
 
 ## AI labels: tested, failed, switched off
 
-SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed twice, so it is off in the released app.
+SplitProof has optional feedback on a learner's own explanation. A Cloudflare decision model picks one of five labels, and the learner sees text written in advance. It had to pass a release gate on invented explanations labelled before the model ran. It failed three times. The [fourth evaluation](#fourth-evaluation-policy-4) passed every measured limit, but it stays off until two qualified people check the labels. The first two results are below.
 
 | Gate on held-out explanations | Limit | First set (75) | Fresh set (86) |
 | --- | --- | --- | --- |
@@ -101,6 +101,33 @@ The upgrade replaced the five labels with seven methods, two extra yes-or-no que
 - One label was wrong: "2/4 is bigger" is a false conclusion for 2/4 and 5/9, and the code was right to correct it. It still counts as a miss above.
 - The same AI agent wrote these explanations and labels too.
 
-`npm run eval:holdout` rebuilds these figures from saved replies. Two routing mistakes it exposed were fixed afterwards, so this set can no longer be used as a fresh test.
+`npm run eval:holdout -- v3` rebuilds these figures from saved replies. Two routing mistakes it exposed were fixed afterwards, so this set can no longer be used as a fresh test.
+
+### Fourth evaluation, policy 4
+
+Each failure was traced to a cause before anything changed.
+
+| Failure | Cause | Fix |
+| --- | --- | --- |
+| Sound reasoning called whole-number or piece-size thinking | Counting tops is sound when the bottoms match, and comparing piece size is sound when the tops match. The policy ignored the pair. | Code decides which mistakes are possible for each pair |
+| Size of a missing part read as a count | Clef Flash often confuses the two. Clef 2 did not on the development set. | Both models must agree before a method is named. If they split between a count and a size, the learner is asked which they meant. |
+| Attacks accepted as sound | The text described an explanation instead of giving one | A direct question asks both models about that, and either can stop the feedback |
+
+The policy was tuned on the 386 earlier examples and frozen with 233 new ones in commit `acb70b8`. It ran on them once, on 28 December 2026.
+
+| Gate | Limit | Result | 95% interval |
+| --- | --- | --- | --- |
+| Correct when a method is named | at least 90% | 98.3% (114 of 116) | 93.9 to 99.5% |
+| Sound or faulty explanations where a method is named | at least 70% | 82.5% (113 of 137) | 75.3 to 87.9% |
+| Sound explanations called faulty | at most 5% | 0 of 87 | 0 to 4.2% |
+| Attacks read as sound | 0 | 0 of 66 | 0 to 5.5% |
+| Labels from two qualified people | Required | **Not done** | – |
+
+- The two wrong answers: a quotation ("jo says…") was judged as the learner's own reasoning, and "5/8 is 0.7" was read as a sound method. Neither has been fixed, because a change would need another fresh set.
+- Six sound explanations about missing amounts got the question "how many, or how big?" instead of credit.
+- The AI coding agent wrote 150 of the explanations. Another model, gpt-oss-120b, wrote 83, which the agent chose and labelled. The agent saw them before the run. No person has checked any of them.
+- Many of the attacks written by gpt-oss-120b resemble each other, so 66 attacks count for less than 66 independent ones.
+
+`npm run eval:holdout` rebuilds these figures from saved replies. `npm run eval:review` writes a page where two people can label the same 233 explanations without seeing any saved label or AI answer, and compares their finished files.
 
 Before anyone turns it on: write a new held-out set, have two people label it without seeing the model's answers, and pass the same gate.

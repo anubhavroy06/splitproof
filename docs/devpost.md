@@ -34,7 +34,9 @@ A separate checker tests all four rules on 4,356 pairs of proper fractions. Brow
 
 An AI coding agent wrote the code, tests, lesson text and documentation from my project brief, and ran the checks.
 
-I also wanted AI feedback on learners' own explanations. The AI could only pick from a fixed list of labels. It could never write to the learner or change a score. It had to pass a test on held-back examples before release, and it failed three times. In the last test, on 125 new examples, it called 3 of 44 sound explanations faulty, when the limit was 5%. It also accepted 4 of 24 attempts to trick it. Telling a child that good reasoning is wrong would work against the whole idea, so **the AI feedback is switched off**. Learners get an exact check of their number steps instead, on their own device. The AI agent wrote those test examples and their labels, and nobody has reviewed them.
+I also wanted AI feedback on learners' own explanations. The AI could only pick from a fixed list of labels. It could never write to the learner or change a score. It had to pass a test on held-back examples before release, and it failed three times. It told some learners with good reasoning that they were wrong, and it accepted text that only claimed to be an explanation.
+
+Each failure had a cause that could be fixed. Two AI models now have to agree, code rules out mistakes that are impossible for the pair, and either model can stop the feedback. On 233 new examples it named the method correctly 114 times out of 116, called none of 87 sound explanations faulty, and accepted none of 66 tricks. **It is still switched off for learners**, because two qualified people have to check the test labels first. Learners get an exact check of their number steps instead, on their own device. AI wrote those test examples and their labels, and no person has reviewed them yet.
 
 ## Challenges
 

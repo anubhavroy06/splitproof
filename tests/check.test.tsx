@@ -12,7 +12,7 @@ async function open(start: string, model?: boolean) {
   render(<CheckReasoning pair={REASON_TASKS.t2} task="t2" start={start} model={model} />)
   await user.click(screen.getByRole('button', { name: 'Check my explanation' }))
   const check = () => user.click(screen.getByRole('button', { name: 'Check my number steps' }))
-  const ask = () => user.click(screen.getByRole('button', { name: 'Send my words for feedback' }))
+  const ask = () => user.click(screen.getByRole('button', { name: 'Ask the AI' }))
   return { user, check, ask, field: screen.getByRole('textbox') }
 }
 
@@ -22,7 +22,7 @@ test('this release makes no request at all, not even to ask whether a model is o
   const { check } = await open('both are over half')
   await check()
   expect(screen.getByText(/no number step to check/)).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /Send my words/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /Ask the AI/ })).toBeNull()
   expect(fetcher).not.toHaveBeenCalled()
 })
 

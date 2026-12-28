@@ -24,7 +24,7 @@ The speed figures below were measured on build `2734138e5a479b4e`. The live buil
 
 The five preview failures are the class tests that need a server. Previews have no database, so classes are off there. The same tests passed locally, in CI and on the live site.
 
-The live site has AI feedback switched off. It failed its [accuracy gate](evaluation.md#third-evaluation-policy-3) three times.
+The live site has AI feedback switched off. It passed its last [accuracy test](evaluation.md#fourth-evaluation-policy-4), but two qualified people still have to check the labels.
 
 The browser tests cover:
 

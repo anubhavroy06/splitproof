@@ -73,7 +73,7 @@ These sources informed the design. They did not test SplitProof.
 
 ## AI disclosure
 
-An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The app also contains optional AI feedback on written reasons. It failed its accuracy gate three times, so it is switched off and the running app uses no AI. See [the results](docs/evaluation.md#third-evaluation-policy-3) and the [upgrade record](docs/ai-upgrade-plan.md).
+An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The app also contains optional AI feedback on written reasons. It failed its accuracy gate three times, then passed a fourth, stricter version. It stays switched off until two qualified people check the test labels, so the running app uses no AI. See [the results](docs/evaluation.md#fourth-evaluation-policy-4) and the [upgrade record](docs/ai-upgrade-plan.md).
 
 ## License
 

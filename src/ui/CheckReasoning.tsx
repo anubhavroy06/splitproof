@@ -116,7 +116,7 @@ export function CheckReasoning({
         }}
       />
       <p id={`${id}-note`} className="small">
-        This checks number steps, such as 5/8 = 35/56, on this device. Nothing is sent, and it is not scored.
+        This checks number steps, such as 5/8 = 35/56, on this device. {model ? 'This step sends nothing' : 'Nothing is sent'}, and it is not scored.
       </p>
       {error && (
         <p id={`${id}-error`} className="error" role="alert">
@@ -148,8 +148,8 @@ export function CheckReasoning({
       </div>
       {model && result?.ask && (
         <>
-          <p className="small">You can also ask about the rest. That sends your words to Cloudflare to choose feedback. SplitProof doesn’t save them.</p>
-          <CommitButton onClick={() => void askModel(result.ask as string)}>Send my words for feedback</CommitButton>
+          <p className="small">You can also ask an AI about the rest. Your words go to an AI on Cloudflare, which picks one of a few set replies. It can be wrong. SplitProof doesn’t save your words.</p>
+          <CommitButton onClick={() => void askModel(result.ask as string)}>Ask the AI</CommitButton>
         </>
       )}
     </section>

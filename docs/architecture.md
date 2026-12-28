@@ -61,7 +61,7 @@ The server sends no breakdown until the teacher shows results and at least five 
 | New classes | 200 a day, and 10 a day per visitor |
 | Joining | 100 tries a minute per visitor, 60 learners per class |
 | Reason checks | 10 a minute and 60 a day per visitor |
-| AI compute | 4,000 neurons a day, reserved before each call |
+| AI compute | 8,000 neurons a day, reserved before each call |
 
 A visitor is counted by a keyed hash of the IP address and the date, so the same visitor gets a different hash each day. The address itself is not stored.
 
@@ -106,7 +106,7 @@ Previews have no database and no classes, so they cannot touch live votes. Class
 
 ### Turn features off
 
-In the Pages project settings, set `CLASS_ENABLED` or `AI_ENABLED` to `false` for Production, then redeploy the current version. No rebuild is needed. The lesson, Mystery Player and sample class keep working. `AI_ENABLED` alone cannot turn model feedback on. The source must also approve it, after the [AI gate](evaluation.md#third-evaluation-policy-3) passes.
+In the Pages project settings, set `CLASS_ENABLED` or `AI_ENABLED` to `false` for Production, then redeploy the current version. No rebuild is needed. The lesson, Mystery Player and sample class keep working. `AI_ENABLED` alone cannot turn model feedback on. The source must also approve it, after the [AI gate](evaluation.md#fourth-evaluation-policy-4) is complete.
 
 ### Roll back
 

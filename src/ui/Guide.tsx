@@ -1,4 +1,5 @@
 import { CommitButton } from './controls'
+import { MODEL_FEEDBACK_APPROVED } from '../shared/release'
 import type { ScreenProps } from './Demo'
 
 const IES = 'https://ies.ed.gov/ncee/wwc/PracticeGuide/15'
@@ -73,7 +74,10 @@ export function Guide({ onReset, dispatch, go }: Pick<ScreenProps, 'onReset' | '
         </p>
         <p>
           “Check my explanation” looks for mistakes in number steps, such as 5/8 = 30/56. It works on this device and sends nothing. It
-          cannot judge your whole reason. AI feedback was tested, was not accurate enough, and is switched off.
+          cannot judge your whole reason.{' '}
+          {MODEL_FEEDBACK_APPROVED
+            ? 'You can then choose to ask an AI, which picks one of a few set replies. It can be wrong, and it never changes your answers.'
+            : 'AI feedback is built and passed its last accuracy test, but it stays switched off until two people have checked that test.'}
         </p>
         <h3>If you join a class</h3>
         <ul>

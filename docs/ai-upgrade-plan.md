@@ -19,13 +19,13 @@ flowchart TD
   G -->|yes| J[At most two model calls] --> T[Reviewed text or 'not sure']
 ```
 
-**Model feedback is off.** `MODEL_FEEDBACK_APPROVED` in `src/shared/release.ts` is `false`, so changing a hosting setting cannot turn it on. The [third evaluation](evaluation.md#third-evaluation-policy-3) failed two gates, and no qualified person has reviewed the labels.
+**Model feedback is off.** `MODEL_FEEDBACK_APPROVED` in `src/shared/release.ts` is `false`, so changing a hosting setting cannot turn it on. The [fourth evaluation](evaluation.md#fourth-evaluation-policy-4) passed every measured limit. What remains is a label check by two qualified people.
 
 ## Issue ledger
 
 | ID | Priority | Problem | Status and evidence |
 | --- | --- | --- | --- |
-| V2-AI-01 | P0 | Sound explanations called faulty, and an instruction accepted | **Open.** Contained by keeping model feedback off. |
+| V2-AI-01 | P0 | Sound explanations called faulty, and an instruction accepted | Fixed in policy 4, and passed a fresh test: 0 of 87 sound explanations called faulty, 0 of 66 attacks accepted. **Open:** people still have to check the labels. |
 | V2-MATH-02 | P0 | `0.1 = 0.19` passed as equal | Fixed. Equals is exact, and a close decimal is described as close. `tests/claims.test.ts` |
 | V2-MATH-03 | P0 | `5/8 < 4/7` and `1/0 = 1` were skipped, and "Not 2+2=5" was corrected | Fixed. `tests/claims.test.ts` |
 | V2-AI-04 | P0 | Impossible model probabilities were accepted | Fixed. Labels, range, sum and selected choice are all checked. `tests/reason.test.ts` |
@@ -47,7 +47,7 @@ flowchart TD
 
 | Question | Choice | Why |
 | --- | --- | --- |
-| Which models? | [Clef Flash](https://developers.cloudflare.com/workers-ai/models/clef-flash/), then [Clef 2](https://developers.cloudflare.com/workers-ai/models/clef-2/) for unclear replies | They return typed choices with probabilities. Clef 2 costs about six times as much per token. |
+| Which models? | [Clef Flash](https://developers.cloudflare.com/workers-ai/models/clef-flash/), then [Clef 2](https://developers.cloudflare.com/workers-ai/models/clef-2/) to confirm | They return typed choices with probabilities. Clef 2 costs about six times as much per token. |
 | Give the model exact facts? | No | In tuning, supplied facts about missing pieces leaked into its label. |
 | Generate text for learners? | No | Every sentence is reviewed before release. |
 | Use AI Gateway? | Supported, not created | It would be a new account resource. The owner decides. |
@@ -61,13 +61,11 @@ Provider pages were read on 27 December 2026 UTC.
 
 | Event | Response |
 | --- | --- |
-| Server error, temporary capacity limit or malformed reply | One try with the other model inside the same four-second limit |
-| No reply within four seconds | No second try |
+| Either model fails, is late or sends a malformed reply | No feedback on the reasoning. One model alone is never trusted. |
 | Daily free allowance used up | Both models stop until 00:00 UTC |
-| Refused access, or a missing or retired model | No second try |
 | Any failure | The number check still works |
 
-Each call reserves its worst-case cost in D1 first. The daily cap is 4,000 neurons of the 10,000 [free each day](https://developers.cloudflare.com/workers-ai/platform/pricing/). A call that fails or reports no usage keeps its full reservation.
+Each call reserves its worst-case cost in D1 first. A full check uses about 20 neurons. The daily cap is 8,000 neurons, or about 390 checks, out of the 10,000 [free each day](https://developers.cloudflare.com/workers-ai/platform/pricing/). A call that fails or reports no usage keeps its full reservation.
 
 ## Threats
 
@@ -78,7 +76,7 @@ Each call reserves its worst-case cost in D1 first. The daily cap is 4,000 neuro
 | Repudiation | A teacher denies ending a class | None. No identities are kept | Accepted |
 | Information disclosure | Working out one learner's vote | Five-vote minimum, counts hidden until shown, small "sure" counts hidden | **Not anonymous.** A teacher who knows the class may infer an answer, above all if everyone agrees or one person changes between votes. |
 | Denial of service | Flooding the API | Daily and per-visitor limits, slower polling | Someone could still use up the day's free requests |
-| Elevation | An instruction hidden in an explanation | Screened first, fixed labels, no tools, feedback off | The third evaluation still accepted 4 of 24 |
+| Elevation | An instruction hidden in an explanation | Screened first, two readers that can each stop it, fixed labels, no tools, feedback off | None of 66 got through in the last test, but new ones may |
 
 ## Data and retention
 
@@ -106,6 +104,6 @@ The account's billing plan could not be read, so check it before heavy use.
 
 ## Next
 
-1. Ask two qualified people to label a new set without seeing model output.
+1. Ask two qualified people to fill in the label check (`npm run eval:review`).
 2. Watch five to eight adults use the lesson, then follow the [study plan](evaluation.md).
 3. Test with a screen reader, a real phone and a school network.
