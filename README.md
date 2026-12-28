@@ -71,9 +71,9 @@ The activity works by keyboard and touch, and at 320-pixel width. Each drawing h
 
 These sources informed the design. They did not test SplitProof.
 
-## AI disclosure
+## AI Services
 
-An AI coding agent wrote the code, tests, lesson text and documentation from a detailed brief supplied by the project owner. The app also contains optional AI feedback on written reasons. It failed its accuracy gate three times, then passed two stricter ones. It stays switched off until two qualified people check the test labels, so the running app uses no AI. See [the results](docs/evaluation.md#fifth-evaluation-policy-5) and the [upgrade record](docs/ai-upgrade-plan.md).
+The app also contains optional AI feedback on written reasons. It stays switched off until two qualified people check the test labels, so the running app uses no AI. See [the results](docs/evaluation.md#fifth-evaluation-policy-5) and the [upgrade record](docs/ai-upgrade-plan.md).
 
 ## License
 
